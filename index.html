@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramme de Gantt - Stage PFE</title>
+    
+    <!-- Tailwind CSS pour un design moderne et rapide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Frappe Gantt CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/0.6.1/frappe-gantt.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        /* Personnalisation avancée de Frappe Gantt */
+        .gantt .bar-progress {
+            fill: #3b82f6 !important; /* Bleu moderne */
+        }
+        .gantt .bar {
+            fill: #bfdbfe !important; /* Fond bleu clair */
+            stroke: #60a5fa !important;
+            stroke-width: 1;
+        }
+        .gantt .bar-label {
+            fill: #1e3a8a !important; /* Texte foncé pour lisibilité */
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .gantt-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            padding-bottom: 20px;
+        }
+        
+        /* Cache la scrollbar globale pour un rendu plus propre mais permet le scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            height: 8px;
+        }
+        .no-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Style spécifique pour forcer la largeur lors de l'export PDF */
+        .pdf-export-mode .gantt-container {
+            overflow: visible !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-[1400px] mx-auto space-y-8">
+        
+        <!-- En-tête -->
+        <header class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">Planification PFE - Amélioration Continue & Data</h1>
+                <p class="text-slate-500 mt-1">Du 15 Septembre 2025 au 20 Mars 2026 | Rapport d'activité</p>
+            </div>
+            
+            <div class="flex flex-wrap gap-3">
+                <button onclick="exportToExcel()" class="flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 px-4 py-2 rounded-lg font-medium transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Exporter Excel
+                </button>
+                <button onclick="exportToPDF()" class="flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg font-medium transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>
+                    Exporter PDF
+                </button>
+            </div>
+        </header>
+
+        <!-- Section Gantt -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100" id="pdf-container">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-lg font-semibold flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Diagramme de Gantt
+                </h2>
+                
+                <!-- Contrôles de vue -->
+                <div class="flex bg-slate-100 p-1 rounded-lg" id="view-modes">
+                    <button class="px-4 py-1.5 rounded-md text-sm font-medium hover:bg-white hover:shadow-sm transition-all" data-mode="Day">Jour</button>
+                    <button class="px-4 py-1.5 rounded-md text-sm font-medium bg-white shadow-sm transition-all text-blue-600" data-mode="Week">Semaine</button>
+                    <button class="px-4 py-1.5 rounded-md text-sm font-medium hover:bg-white hover:shadow-sm transition-all" data-mode="Month">Mois</button>
+                </div>
+            </div>
+
+            <!-- Wrapper du Gantt pour l'export -->
+            <div id="gantt-wrapper" class="w-full">
+                <div class="gantt-container no-scrollbar rounded-lg border border-slate-100 bg-slate-50 overflow-x-auto w-full">
+                    <svg id="gantt"></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau détaillé (Source de données) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+                <h2 class="text-lg font-semibold">Détails des Missions & Planning</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            <th class="p-4 font-medium text-slate-600">Phase / Mission</th>
+                            <th class="p-4 font-medium text-slate-600">Début</th>
+                            <th class="p-4 font-medium text-slate-600">Fin</th>
+                            <th class="p-4 font-medium text-slate-600">Progression</th>
+                        </tr>
+                    </thead>
+                    <tbody id="task-table-body" class="divide-y divide-slate-100">
+                        <!-- Rempli en JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Librairies JS -->
+    <!-- Frappe Gantt -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/0.6.1/frappe-gantt.min.js"></script>
+    <!-- SheetJS (Excel) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        // --- 1. DÉFINITION DES TÂCHES (Basé sur le sommaire fourni) ---
+        const tasksData = [
+            {
+                id: 'M1-1',
+                name: 'M1: Diag & ECRS (Zone Palettisation)',
+                start: '2025-09-15',
+                end: '2025-10-05',
+                progress: 100,
+                dependencies: ''
+            },
+            {
+                id: 'M1-2',
+                name: 'M1: Restructuration CILT (PAL 1, 2, 3)',
+                start: '2025-10-06',
+                end: '2025-10-31',
+                progress: 100,
+                dependencies: 'M1-1'
+            },
+            {
+                id: 'M2-1',
+                name: 'M2: Structuration Data & SQL (Azure)',
+                start: '2025-11-01',
+                end: '2025-11-15',
+                progress: 80,
+                dependencies: 'M1-2'
+            },
+            {
+                id: 'M2-2',
+                name: 'M2: Développement DAX & Power BI',
+                start: '2025-11-16',
+                end: '2025-12-15',
+                progress: 60,
+                dependencies: 'M2-1'
+            },
+            {
+                id: 'M2-3',
+                name: 'M2: Automatisation DCS & SharePoint',
+                start: '2025-12-16',
+                end: '2025-12-31',
+                progress: 40,
+                dependencies: 'M2-2'
+            },
+            {
+                id: 'M3-1',
+                name: 'M3: SOP Zone Sèche & Transfert clés',
+                start: '2026-01-02',
+                end: '2026-01-20',
+                progress: 20,
+                dependencies: 'M2-3'
+            },
+            {
+                id: 'M3-2',
+                name: 'M3: SOP Zone Humide (Laveuse COMAC)',
+                start: '2026-01-21',
+                end: '2026-02-10',
+                progress: 10,
+                dependencies: 'M3-1'
+            },
+            {
+                id: 'M3-3',
+                name: 'M3: Validation & Digitalisation SOP',
+                start: '2026-02-11',
+                end: '2026-02-20',
+                progress: 0,
+                dependencies: 'M3-2'
+            },
+            {
+                id: 'MT-1',
+                name: 'Transverse: Prévention Microplastiques',
+                start: '2025-10-15',
+                end: '2025-11-30',
+                progress: 50,
+                dependencies: ''
+            },
+            {
+                id: 'MT-2',
+                name: 'Transverse: Analyse Défauts Convoyeurs',
+                start: '2025-12-01',
+                end: '2026-01-31',
+                progress: 30,
+                dependencies: ''
+            },
+            {
+                id: 'BIL-1',
+                name: 'Bilan: Analyse des écarts Gantt',
+                start: '2026-02-21',
+                end: '2026-03-05',
+                progress: 0,
+                dependencies: 'M3-3'
+            },
+            {
+                id: 'BIL-2',
+                name: 'Rédaction Rapport Final & Soutenance',
+                start: '2026-03-06',
+                end: '2026-03-20',
+                progress: 0,
+                dependencies: 'BIL-1'
+            }
+        ];
+
+        // --- 2. INITIALISATION DU GANTT ---
+        let gantt = new Gantt("#gantt", tasksData, {
+            header_height: 50,
+            column_width: 30,
+            step: 24,
+            view_modes: ['Day', 'Week', 'Month'],
+            bar_height: 30,
+            bar_corner_radius: 6,
+            arrow_curve: 5,
+            padding: 18,
+            view_mode: 'Week',
+            date_format: 'YYYY-MM-DD',
+            language: 'fr', 
+            custom_popup_html: function(task) {
+                return `
+                <div class="bg-white p-3 rounded shadow-lg border border-slate-100 min-w-[200px]">
+                    <h5 class="font-bold text-slate-800 mb-1">${task.name}</h5>
+                    <p class="text-xs text-slate-500 mb-2">${new Date(task.start).toLocaleDateString('fr-FR')} - ${new Date(task.end).toLocaleDateString('fr-FR')}</p>
+                    <div class="w-full bg-slate-200 rounded-full h-1.5">
+                        <div class="bg-blue-500 h-1.5 rounded-full" style="width: ${task.progress}%"></div>
+                    </div>
+                    <p class="text-xs mt-1 text-right text-blue-600 font-medium">${task.progress}% achevé</p>
+                </div>`;
+            }
+        });
+
+        // --- 3. GESTION DES BOUTONS DE VUE ---
+        document.querySelectorAll('#view-modes button').forEach(button => {
+            button.addEventListener('click', e => {
+                // Reset styles
+                document.querySelectorAll('#view-modes button').forEach(btn => {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'text-blue-600');
+                    btn.classList.add('hover:bg-white', 'hover:shadow-sm');
+                });
+                // Active style
+                const target = e.target;
+                target.classList.remove('hover:bg-white', 'hover:shadow-sm');
+                target.classList.add('bg-white', 'shadow-sm', 'text-blue-600');
+                
+                // Change View
+                const mode = target.getAttribute('data-mode');
+                gantt.change_view_mode(mode);
+            });
+        });
+
+        // --- 4. REMPLISSAGE DU TABLEAU ---
+        const tbody = document.getElementById('task-table-body');
+        tasksData.forEach(task => {
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-50 transition-colors";
+            tr.innerHTML = `
+                <td class="p-4 font-medium text-slate-800">${task.name}</td>
+                <td class="p-4 text-slate-500">${new Date(task.start).toLocaleDateString('fr-FR')}</td>
+                <td class="p-4 text-slate-500">${new Date(task.end).toLocaleDateString('fr-FR')}</td>
+                <td class="p-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-full bg-slate-200 rounded-full h-2 max-w-[100px]">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: ${task.progress}%"></div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-600 w-8">${task.progress}%</span>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // --- 5. FONCTIONS D'EXPORT ---
+
+        // Export Excel (SheetJS)
+        function exportToExcel() {
+            // Formatage des données pour Excel
+            const excelData = tasksData.map(t => ({
+                "ID": t.id,
+                "Nom de la Mission / Tâche": t.name,
+                "Date de Début": new Date(t.start).toLocaleDateString('fr-FR'),
+                "Date de Fin": new Date(t.end).toLocaleDateString('fr-FR'),
+                "Progression (%)": t.progress,
+                "Dépend de": t.dependencies || 'Aucune'
+            }));
+
+            // Création du classeur
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Planning PFE");
+
+            // Ajustement de la largeur des colonnes
+            worksheet['!cols'] = [
+                { wch: 8 },  // ID
+                { wch: 45 }, // Nom
+                { wch: 15 }, // Début
+                { wch: 15 }, // Fin
+                { wch: 15 }, // Prog
+                { wch: 12 }  // Dep
+            ];
+
+            // Téléchargement
+            XLSX.writeFile(workbook, "Planning_Gantt_PFE.xlsx");
+        }
+
+        // Export PDF (html2pdf)
+        function exportToPDF() {
+            const element = document.getElementById('pdf-container');
+            const ganttWrapper = document.getElementById('gantt-wrapper');
+            
+            // Pour le PDF, on s'assure que le SVG est entièrement visible et non coupé
+            ganttWrapper.classList.add('pdf-export-mode');
+            
+            // On calcule la largeur réelle du SVG pour l'injecter dans la config PDF
+            const svgWidth = document.querySelector('#gantt').getBoundingClientRect().width;
+
+            const opt = {
+                margin:       [0.5, 0.5, 0.5, 0.5],
+                filename:     'Diagramme_Gantt_PFE.pdf',
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true,
+                    width: Math.max(svgWidth + 50, element.scrollWidth), // Force la capture de toute la largeur
+                    windowWidth: Math.max(svgWidth + 50, element.scrollWidth)
+                },
+                jsPDF:        { unit: 'in', format: 'a3', orientation: 'landscape' } // Format A3 paysage pour avoir de la place
+            };
+
+            // Génération du PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restauration de l'affichage normal après l'export
+                ganttWrapper.classList.remove('pdf-export-mode');
+            });
+        }
+    </script>
+</body>
+</html>
