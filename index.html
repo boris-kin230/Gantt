@@ -3,387 +3,784 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gantt_Boris - Stage PFE</title>
+    <title>Gantt PFE - Boris Kinnouezan (Édition Premium)</title>
     
+    <!-- Tailwind CSS pour le layout rapide et moderne -->
     <script src="https://cdn.tailwindcss.com"></script>
     
+    <!-- Frappe Gantt CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/0.6.1/frappe-gantt.css">
     
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
         /* ==================================================================
-           THEME GLOBAL & LISIBILITÉ (Correction des couleurs bleues)
+           1. VARIABLES ET THÈMES GLOBAUX
            ================================================================== */
         :root {
-            --bg-body: #F3F4F6;
-            --text-main: #333333; /* Remplacement du bleu par un gris très foncé pour la lisibilité */
-            --text-muted: #6B7280;
-            --border-color: #E5E7EB;
+            /* Palette de couleurs Premium (Thème Slate & Indigo) */
+            --bg-main: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #94A3B8;
+            --border-light: #E2E8F0;
+            --border-medium: #CBD5E1;
             
-            --mission-bg: #E5E7EB; /* Fond pour les lignes de Chapitres */
-            --mission-text: #111827; /* Noir pour les titres de Missions */
+            /* Couleurs d'accentuation */
+            --accent-primary: #4F46E5; /* Indigo */
+            --accent-hover: #4338CA;
+            --mission-bg: #F1F5F9;
+            --mission-text: #1E293B;
             
-            --row-height: 48px;
-            
-            /* Couleurs d'avancement */
-            --color-100: #10B981; /* Vert Émeraude (Terminé) */
-            --color-90: #F59E0B;  /* Ambre/Orange (90%) */
-            --color-mission: #4B5563; /* Gris ardoise pour la barre récapitulative de mission */
+            /* Couleurs de statuts & barres */
+            --color-done: #10B981; /* Vert (100%) */
+            --color-progress: #F59E0B; /* Ambre (En cours) */
+            --color-todo: #64748B; /* Gris (À faire) */
+            --color-mission-bar: #334155; /* Barre récapitulative */
+
+            --row-height: 52px;
+            --sidebar-width: 550px;
         }
 
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
             margin: 0;
             padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        /* En-tête de l'application */
-        .app-header {
-            background-color: #111827; /* Noir corporate */
+        /* ==================================================================
+           2. HEADER & KPI DASHBOARD
+           ================================================================== */
+        .top-navbar {
+            background-color: #0F172A; /* Slate 900 */
             color: white;
-            padding: 1.25rem 2rem;
+            padding: 1rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 50;
         }
 
-        .app-title h1 { font-size: 1.5rem; font-weight: 600; margin: 0; }
-        .app-title p { font-size: 0.875rem; color: #9CA3AF; margin-top: 4px; }
+        .brand-title {
+            display: flex;
+            flex-direction: column;
+        }
+        .brand-title h1 { font-size: 1.25rem; font-weight: 700; margin: 0; letter-spacing: 0.5px; }
+        .brand-title p { font-size: 0.85rem; color: #94A3B8; margin-top: 2px; }
+
+        /* KPI Dashboard Bar */
+        .kpi-bar {
+            background: white;
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            gap: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            z-index: 40;
+        }
+        .kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--bg-main);
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            min-width: 180px;
+        }
+        .kpi-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: white;
+        }
+        .kpi-info { display: flex; flex-direction: column; }
+        .kpi-label { font-size: 11px; text-transform: uppercase; font-weight: 600; color: var(--text-tertiary); }
+        .kpi-value { font-size: 18px; font-weight: 700; color: var(--text-primary); }
 
         /* Boutons d'export */
-        .btn {
+        .btn-group { display: flex; gap: 12px; }
+        .btn-action {
             display: inline-flex; align-items: center; gap: 8px;
-            padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 14px;
-            cursor: pointer; transition: all 0.2s; border: none;
+            padding: 8px 18px; border-radius: 6px; font-weight: 600; font-size: 13px;
+            cursor: pointer; transition: all 0.2s; border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        .btn-excel { background-color: #107C41; color: white; } /* Vert Microsoft Excel */
-        .btn-excel:hover { background-color: #0B5C30; }
-        .btn-pdf { background-color: #DC2626; color: white; } /* Rouge Adobe */
-        .btn-pdf:hover { background-color: #B91C1C; }
+        .btn-excel { background-color: #107C41; color: white; }
+        .btn-excel:hover { background-color: #0B5C30; transform: translateY(-1px); }
+        .btn-pdf { background-color: #DC2626; color: white; }
+        .btn-pdf:hover { background-color: #B91C1C; transform: translateY(-1px); }
 
         /* ==================================================================
-           STRUCTURE MS PROJECT (Panneau Gauche + Gantt Droite)
+           3. MAIN WORKSPACE (Gantt + Table)
            ================================================================== */
-        .main-workspace {
+        .workspace {
             display: flex;
-            margin: 20px;
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            height: calc(100vh - 140px);
+            flex-grow: 1;
+            margin: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-medium);
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
             overflow: hidden;
+            position: relative;
         }
 
-        /* --- Tableau de Gauche --- */
-        .task-list-panel {
-            width: 480px; min-width: 480px;
-            border-right: 2px solid #D1D5DB;
-            display: flex; flex-direction: column;
-            background-color: white; z-index: 10;
-        }
-
-        .task-list-header {
-            background-color: #F9FAFB;
-            border-bottom: 2px solid var(--border-color);
+        /* --- Sidebar (Liste des Tâches) --- */
+        .sidebar-panel {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            border-right: 1px solid var(--border-medium);
             display: flex;
-            font-weight: 600; font-size: 12px; color: var(--text-muted);
-            text-transform: uppercase; letter-spacing: 0.05em;
-            height: 60px; align-items: flex-end; padding-bottom: 10px;
+            flex-direction: column;
+            background-color: var(--bg-surface);
+            z-index: 10;
         }
 
-        .col-id { width: 50px; text-align: center; }
-        .col-name { flex-grow: 1; padding-left: 10px; }
-        .col-prog { width: 60px; text-align: center; }
+        /* Toolbar dans la sidebar (Recherche & Filtres) */
+        .sidebar-toolbar {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+            background: #F8FAFC;
+        }
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+        .search-box input {
+            width: 100%; padding: 8px 12px 8px 36px; border-radius: 6px;
+            border: 1px solid var(--border-medium); font-size: 13px; outline: none; transition: border 0.2s;
+        }
+        .search-box input:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); }
 
-        .task-list-body { overflow-y: hidden; flex-grow: 1; }
+        /* En-tête des colonnes */
+        .table-header {
+            display: flex;
+            background-color: var(--bg-main);
+            border-bottom: 1px solid var(--border-medium);
+            font-weight: 600; font-size: 12px; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 12px 0; align-items: center;
+        }
 
-        /* Lignes de tâches dynamiques */
+        /* Colonnes de la table */
+        .col-id { width: 45px; text-align: center; color: var(--text-tertiary); font-size: 10px; }
+        .col-name { flex-grow: 1; padding-left: 12px; padding-right: 12px; }
+        .col-status { width: 90px; text-align: center; }
+        .col-prog { width: 70px; text-align: center; }
+
+        .table-body {
+            overflow-y: hidden; /* Géré par synchro avec Gantt */
+            flex-grow: 1;
+        }
+
+        /* Lignes de tâches */
         .task-row {
             display: flex; align-items: center; height: var(--row-height);
-            border-bottom: 1px solid #F3F4F6; font-size: 13.5px;
-            color: var(--text-main); box-sizing: border-box;
+            border-bottom: 1px solid var(--border-light); font-size: 13px;
+            color: var(--text-primary); transition: background 0.2s;
+            cursor: pointer;
         }
 
-        /* Différenciation Missions vs Sous-tâches */
+        /* Styles spécifiques Missions vs Tâches */
         .task-row.is-mission {
             background-color: var(--mission-bg);
             font-weight: 700;
             color: var(--mission-text);
-            border-bottom: 1px solid #D1D5DB;
+            border-bottom: 1px solid var(--border-medium);
         }
         
-        .task-row.is-subtask {
-            font-weight: 400; /* Pas de gras pour les sous-tâches pour une meilleure lisibilité */
+        .task-row.is-subtask { font-weight: 500; }
+        .task-row.is-subtask .col-name { padding-left: 28px; position: relative; }
+        .task-row.is-subtask .col-name::before {
+            content: ''; position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 6px; height: 6px; border-radius: 50%; background: var(--border-medium);
         }
-        .task-row.is-subtask .col-name {
-            padding-left: 25px; /* Indentation pour montrer la hiérarchie */
-        }
+        .task-row.is-subtask:hover { background-color: #F1F5F9; }
         
-        .task-row.is-subtask:hover { background-color: #F9FAFB; }
-        .task-name-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+        .task-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
-        /* --- Panneau de Droite (Gantt SVG) --- */
-        .gantt-panel { flex-grow: 1; overflow: auto; background: white; position: relative; }
+        /* Badges de Statut */
+        .badge {
+            display: inline-block; padding: 4px 8px; border-radius: 12px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+        }
+        .badge-done { background-color: #D1FAE5; color: #065F46; }
+        .badge-prog { background-color: #FEF3C7; color: #92400E; }
+        .badge-todo { background-color: #E2E8F0; color: #475569; }
 
-        /* Surcharges Frappe Gantt */
-        .gantt .grid-header { fill: #F9FAFB; stroke: var(--border-color); }
+        /* Barre de progression miniature */
+        .mini-progress-bar {
+            width: 100%; height: 6px; background: var(--border-light);
+            border-radius: 3px; overflow: hidden; margin-top: 4px;
+        }
+        .mini-progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+        /* --- Panel Gantt (Droite) --- */
+        .gantt-panel {
+            flex-grow: 1; overflow: auto; background: white; position: relative;
+            display: flex; flex-direction: column;
+        }
+
+        /* Contrôles de Zoom dans le panel Gantt */
+        .gantt-controls {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 20px; border-bottom: 1px solid var(--border-light);
+            background: var(--bg-main);
+        }
+        .zoom-group { display: flex; gap: 6px; background: white; padding: 4px; border-radius: 8px; border: 1px solid var(--border-medium); }
+        .zoom-btn {
+            background: transparent; border: none; padding: 6px 12px; font-size: 12px;
+            border-radius: 6px; color: var(--text-secondary); font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .zoom-btn.active { background: var(--text-primary); color: white; }
+        .zoom-btn:hover:not(.active) { background: var(--border-light); }
+
+        .legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+        .gantt-container { flex-grow: 1; overflow: auto; position: relative; }
+
+        /* Surcharges CSS pour Frappe Gantt */
+        .gantt .grid-header { fill: var(--bg-main); stroke: var(--border-light); }
         .gantt .grid-row:nth-child(even) { fill: #FFFFFF; }
-        .gantt .grid-row:nth-child(odd) { fill: #F9FAFB; }
-        .gantt .tick { stroke: var(--border-color); stroke-width: 1; }
+        .gantt .grid-row:nth-child(odd) { fill: var(--bg-main); }
+        .gantt .tick { stroke: var(--border-light); stroke-width: 1; }
         
-        /* Barres de base */
-        .gantt .bar { rx: 4; ry: 4; stroke-width: 0 !important; }
+        .gantt .bar { rx: 6; ry: 6; stroke-width: 0 !important; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1)); }
         .gantt .bar-label { fill: #FFFFFF !important; font-weight: 600; font-size: 12px; }
+        .gantt .bar-progress { rx: 6; ry: 6; }
 
-        /* Couleurs dynamiques via classes injectées en JS */
-        /* 1. Barres de Missions (Chapitres) */
-        .gantt .bar-wrapper.type-mission .bar { fill: #D1D5DB !important; } /* Fond barre mission */
-        .gantt .bar-wrapper.type-mission .bar-progress { fill: var(--color-mission) !important; }
+        /* Couleurs personnalisées via JS class injection */
+        .gantt .bar-wrapper.type-mission .bar { fill: #E2E8F0 !important; }
+        .gantt .bar-wrapper.type-mission .bar-progress { fill: var(--color-mission-bar) !important; }
+        .gantt .bar-wrapper.type-mission .bar-label { fill: #FFFFFF !important; }
         
-        /* 2. Sous-tâches 100% */
         .gantt .bar-wrapper.type-subtask.prog-100 .bar { fill: #A7F3D0 !important; }
-        .gantt .bar-wrapper.type-subtask.prog-100 .bar-progress { fill: var(--color-100) !important; }
+        .gantt .bar-wrapper.type-subtask.prog-100 .bar-progress { fill: var(--color-done) !important; }
         
-        /* 3. Sous-tâches 90% */
         .gantt .bar-wrapper.type-subtask.prog-90 .bar { fill: #FDE68A !important; }
-        .gantt .bar-wrapper.type-subtask.prog-90 .bar-progress { fill: var(--color-90) !important; }
-        .gantt .bar-wrapper.type-subtask.prog-90 .bar-label { fill: #92400E !important; } /* Texte plus foncé sur le jaune/orange */
+        .gantt .bar-wrapper.type-subtask.prog-90 .bar-progress { fill: var(--color-progress) !important; }
+        .gantt .bar-wrapper.type-subtask.prog-90 .bar-label { fill: #92400E !important; }
 
-        .gantt .arrow { stroke: #9CA3AF !important; stroke-width: 1.5; }
+        .gantt .arrow { stroke: #94A3B8 !important; stroke-width: 1.5; }
 
-        /* Scrollbars propres */
+        /* Scrollbars Premium */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #F3F4F6; }
-        ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
-        /* Barre d'outils (Zoom) */
-        .controls { background: white; padding: 10px 20px; border-bottom: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center; }
-        .view-btn { background: white; border: 1px solid #D1D5DB; padding: 6px 14px; font-size: 13px; cursor: pointer; border-radius: 4px; color: var(--text-main); font-weight: 500; }
-        .view-btn.active { background: #111827; color: white; border-color: #111827; }
+        /* ==================================================================
+           4. MODAL DE DÉTAILS DE TÂCHE
+           ================================================================== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+            display: none; justify-content: center; align-items: center; z-index: 100;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            background: white; width: 500px; border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            transform: scale(0.95); transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        .modal-header {
+            padding: 20px 24px; border-bottom: 1px solid var(--border-light);
+            display: flex; justify-content: space-between; align-items: flex-start;
+            background: var(--bg-main);
+        }
+        .modal-title { font-size: 18px; font-weight: 700; color: var(--text-primary); margin:0; line-height:1.4;}
+        .modal-close { background: none; border: none; font-size: 20px; color: var(--text-tertiary); cursor: pointer; }
+        .modal-close:hover { color: var(--text-primary); }
+
+        .modal-body { padding: 24px; }
+        .modal-field { margin-bottom: 16px; }
+        .modal-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px; display: block; }
+        .modal-value { font-size: 14px; color: var(--text-primary); line-height: 1.5; }
+        
+        .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .modal-date-box { background: var(--bg-main); padding: 12px; border-radius: 8px; border: 1px solid var(--border-light); }
 
         /* Mode PDF */
-        .pdf-export-mode .main-workspace { height: auto !important; overflow: visible !important; border: none; box-shadow: none; display: block; }
-        .pdf-export-mode .task-list-panel { display: none; }
+        .pdf-export-mode .workspace { height: auto !important; overflow: visible !important; border: none; box-shadow: none; display: block; margin: 0; }
+        .pdf-export-mode .sidebar-panel { display: none; }
         .pdf-export-mode .gantt-panel { overflow: visible !important; }
+        .pdf-export-mode .kpi-bar { display: none; }
+        .pdf-export-mode .top-navbar { padding: 0.5rem 1rem; }
     </style>
 </head>
 <body>
 
-    <header class="app-header">
-        <div class="app-title">
-            <h1>Planification PFE - Boris Kinnouezan</h1>
-            <p>Amélioration Continue & Reporting Digital (Mise à jour: Missions et Sous-tâches)</p>
+    <!-- 1. HEADER PRINCIPAL -->
+    <header class="top-navbar">
+        <div class="brand-title">
+            <h1><i class="fa-solid fa-chart-gantt" style="margin-right: 8px; color: #818CF8;"></i> Planification Stratégique PFE</h1>
+            <p>Boris Kinnouezan • Optimisation & Digitalisation • 2025-2026</p>
         </div>
-        <div class="flex gap-4">
-            <button onclick="exportToModernExcel()" class="btn btn-excel">
-                <i class="fa-solid fa-file-excel"></i> Exporter Excel Pro
+        <div class="btn-group">
+            <button onclick="exportAdvancedExcel()" class="btn-action btn-excel">
+                <i class="fa-solid fa-file-excel"></i> Export Excel Pro
             </button>
-            <button onclick="exportToPDF()" class="btn btn-pdf">
-                <i class="fa-solid fa-file-pdf"></i> Exporter PDF
+            <button onclick="exportToPDF()" class="btn-action btn-pdf">
+                <i class="fa-solid fa-file-pdf"></i> Export PDF
             </button>
         </div>
     </header>
 
-    <div class="controls" id="view-modes">
-        <span style="font-size: 14px; font-weight: 600; color: #4B5563; margin-right: 10px;">Zoom :</span>
-        <button class="view-btn active" data-mode="Week">Semaine</button>
-        <button class="view-btn" data-mode="Month">Mois</button>
-        <button class="view-btn" data-mode="Day">Jour</button>
-        
-        <div style="margin-left: auto; display: flex; gap: 15px; font-size: 13px;">
-            <span style="display:flex; align-items:center; gap:5px;"><div style="width:12px;height:12px;background:var(--color-100);border-radius:2px;"></div> Terminé (100%)</span>
-            <span style="display:flex; align-items:center; gap:5px;"><div style="width:12px;height:12px;background:var(--color-90);border-radius:2px;"></div> En cours (90%)</span>
-        </div>
+    <!-- 2. TABLEAU DE BORD KPI -->
+    <div class="kpi-bar" id="kpi-dashboard">
+        <!-- Rempli dynamiquement par JS -->
     </div>
 
-    <div class="main-workspace" id="pdf-container">
+    <!-- 3. ESPACE DE TRAVAIL PRINCIPAL -->
+    <div class="workspace" id="main-workspace">
         
-        <div class="task-list-panel">
-            <div class="task-list-header">
-                <div class="col-id">Réf</div>
-                <div class="col-name">Structure du Projet (Sommaire)</div>
-                <div class="col-prog">Prog.</div>
-            </div>
-            <div class="task-list-body" id="task-list-body">
+        <!-- Panneau Latéral (Liste) -->
+        <div class="sidebar-panel">
+            <div class="sidebar-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="task-search" placeholder="Rechercher une tâche, une mission..." onkeyup="filterTasks()">
                 </div>
+            </div>
+            
+            <div class="table-header">
+                <div class="col-id">RÉF</div>
+                <div class="col-name">NOM DE LA MISSION / TÂCHE</div>
+                <div class="col-status">STATUT</div>
+                <div class="col-prog">PROG.</div>
+            </div>
+            
+            <div class="table-body" id="task-list-body">
+                <!-- Rempli dynamiquement par JS -->
+            </div>
         </div>
 
-        <div class="gantt-panel" id="gantt-wrapper">
-            <svg id="gantt"></svg>
+        <!-- Panneau Gantt -->
+        <div class="gantt-panel">
+            <div class="gantt-controls">
+                <div class="zoom-group">
+                    <button class="zoom-btn" data-mode="Day">Jour</button>
+                    <button class="zoom-btn active" data-mode="Week">Semaine</button>
+                    <button class="zoom-btn" data-mode="Month">Mois</button>
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--color-done);"></div> Terminé (100%)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--color-progress);"></div> En Cours (90%)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--color-mission-bar);"></div> Mission Globale</div>
+                </div>
+            </div>
+            
+            <div class="gantt-container" id="gantt-scroll-area">
+                <svg id="gantt"></svg>
+            </div>
         </div>
     </div>
 
+    <!-- 4. MODAL DE DÉTAILS -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Titre de la tâche</h2>
+                <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <div class="modal-date-box">
+                        <span class="modal-label"><i class="fa-regular fa-calendar-check"></i> Date de début</span>
+                        <div class="modal-value" id="modal-start" style="font-weight:600;">--</div>
+                    </div>
+                    <div class="modal-date-box">
+                        <span class="modal-label"><i class="fa-regular fa-calendar-xmark"></i> Date de fin</span>
+                        <div class="modal-value" id="modal-end" style="font-weight:600;">--</div>
+                    </div>
+                </div>
+                
+                <div class="modal-field">
+                    <span class="modal-label">Statut Actuel & Progression</span>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px;">
+                        <span id="modal-badge"></span>
+                        <div style="flex-grow: 1; height: 8px; background: var(--border-light); border-radius: 4px;">
+                            <div id="modal-progress-bar" style="height: 100%; border-radius: 4px; background: var(--accent-primary); width: 0%;"></div>
+                        </div>
+                        <span id="modal-progress-text" style="font-weight:700; font-size:14px;"></span>
+                    </div>
+                </div>
+
+                <div class="modal-field" style="margin-top: 24px;">
+                    <span class="modal-label">Description de la tâche</span>
+                    <div class="modal-value" id="modal-desc" style="background: #F8FAFC; padding: 16px; border-radius: 8px; border: 1px solid var(--border-light);">
+                        Aucune description disponible.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Externes -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/0.6.1/frappe-gantt.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
 
     <script>
-        /**
-         * 1. DONNÉES DU PROJET (Basées strictement sur le sommaire et les pourcentages demandés)
-         * - type: 'mission' (Chapitre) ou 'subtask' (Tâche)
-         * - progress: PAL 1,3 (90%), PAL 2 (90%), Humide (90%). Reste = 100%.
-         */
+        /* ==================================================================
+           A. BASE DE DONNÉES DU PROJET (Dates & Noms Modifiés)
+           ================================================================== */
         const tasksData = [
-            // MISSION 1
-            { id: 'M1', name: 'CHAPITRE II : OPTIMISATION DU NETTOYAGE', start: '2025-09-15', end: '2025-11-28', progress: 95, type: 'mission', dependencies: '' },
-            { id: 'M1-1', name: '4.1 Diagnostic et état des lieux', start: '2025-09-15', end: '2025-09-26', progress: 100, type: 'subtask', dependencies: '' },
-            { id: 'M1-2', name: '4.2 Méthodologie ECRS et Parsable', start: '2025-09-29', end: '2025-10-10', progress: 100, type: 'subtask', dependencies: 'M1-1' },
-            { id: 'M1-3', name: '4.3.1 Tâches OP : Zones PAL 1 et PAL 3', start: '2025-10-13', end: '2025-11-07', progress: 90, type: 'subtask', dependencies: 'M1-2' },
-            { id: 'M1-4', name: '4.3.2 Tâches TDP : Zone PAL 2', start: '2025-11-10', end: '2025-11-28', progress: 90, type: 'subtask', dependencies: 'M1-3' },
-            { id: 'M1-5', name: '4.4 / 4.5 Résultats et Solutions techniques', start: '2025-11-17', end: '2025-11-28', progress: 100, type: 'subtask', dependencies: '' },
+            // MISSION 1 : OPTIMISATION NETTOYAGE (Arrêt début décembre)
+            { id: 'M1', name: 'MISSION 1 : OPTIMISATION DU NETTOYAGE (CILT)', start: '2025-09-15', end: '2025-12-05', progress: 95, type: 'mission', dependencies: '', desc: 'Projet global d\'optimisation des temps de nettoyage sur les différentes zones PAL.' },
+            { id: 'T1-1', name: 'TÂCHE 1 : Diagnostic et état des lieux', start: '2025-09-15', end: '2025-09-26', progress: 100, type: 'subtask', dependencies: '', desc: 'Observation terrain, recueil des données chronométrées actuelles et identification des gaspillages.' },
+            { id: 'T1-2', name: 'TÂCHE 2 : Méthodologie ECRS et Parsable', start: '2025-09-29', end: '2025-10-17', progress: 100, type: 'subtask', dependencies: 'T1-1', desc: 'Application de la méthode ECRS (Eliminer, Combiner, Réorganiser, Simplifier) et intégration dans l\'outil Parsable.' },
+            { id: 'T1-3', name: 'TÂCHE 3 : Tâches OP - Zones PAL 1 et PAL 3', start: '2025-10-20', end: '2025-11-14', progress: 90, type: 'subtask', dependencies: 'T1-2', desc: 'Déploiement des solutions d\'optimisation spécifiques aux opérateurs sur les lignes PAL 1 et 3.' },
+            { id: 'T1-4', name: 'TÂCHE 4 : Tâches TDP - Zone PAL 2', start: '2025-11-17', end: '2025-12-05', progress: 90, type: 'subtask', dependencies: 'T1-3', desc: 'Optimisation du Temps de Passage (TDP) et nettoyage profond sur la zone PAL 2.' },
 
-            // MISSION 2
-            { id: 'M2', name: 'CHAPITRE III : DIGITALISATION (POWER BI)', start: '2025-11-03', end: '2026-01-16', progress: 100, type: 'mission', dependencies: '' },
-            { id: 'M2-1', name: '5.1 Contexte et objectifs', start: '2025-11-03', end: '2025-11-07', progress: 100, type: 'subtask', dependencies: '' },
-            { id: 'M2-2', name: '5.2 Extraction Azure Databricks (SQL)', start: '2025-11-10', end: '2025-11-21', progress: 100, type: 'subtask', dependencies: 'M2-1' },
-            { id: 'M2-3', name: '5.3 Développement DAX avancé', start: '2025-11-24', end: '2025-12-12', progress: 100, type: 'subtask', dependencies: 'M2-2' },
-            { id: 'M2-4', name: '5.4 Intégration aux rituels DCS', start: '2025-12-15', end: '2025-12-26', progress: 100, type: 'subtask', dependencies: 'M2-3' },
-            { id: 'M2-5', name: '5.5 Déploiement SharePoint', start: '2025-12-29', end: '2026-01-16', progress: 100, type: 'subtask', dependencies: 'M2-4' },
+            // MISSION 2 : DIGITALISATION POWER BI (Tout le temps)
+            { id: 'M2', name: 'MISSION 2 : DIGITALISATION POWER BI', start: '2025-09-15', end: '2026-03-06', progress: 98, type: 'mission', dependencies: '', desc: 'Création, développement et maintien d\'un dashboard Power BI complet pour le pilotage de la performance.' },
+            { id: 'T2-1', name: 'TÂCHE 1 : Cadrage et recueil des besoins', start: '2025-09-15', end: '2025-10-10', progress: 100, type: 'subtask', dependencies: '', desc: 'Définition des KPIs cibles avec les managers et chefs d\'équipe.' },
+            { id: 'T2-2', name: 'TÂCHE 2 : Modélisation et Azure Databricks', start: '2025-10-13', end: '2025-11-28', progress: 100, type: 'subtask', dependencies: 'T2-1', desc: 'Connexion aux bases de données, requêtes SQL et structuration du modèle de données.' },
+            { id: 'T2-3', name: 'TÂCHE 3 : Développement DAX et Visuels', start: '2025-12-01', end: '2026-01-23', progress: 100, type: 'subtask', dependencies: 'T2-2', desc: 'Création des mesures DAX complexes et design UX/UI du tableau de bord.' },
+            { id: 'T2-4', name: 'TÂCHE 4 : Intégration rituels DCS et tests', start: '2026-01-26', end: '2026-02-20', progress: 100, type: 'subtask', dependencies: 'T2-3', desc: 'Tests en conditions réelles lors des réunions DCS et ajustements selon les retours.' },
+            { id: 'T2-5', name: 'TÂCHE 5 : Déploiement final et formation', start: '2026-02-23', end: '2026-03-06', progress: 90, type: 'subtask', dependencies: 'T2-4', desc: 'Mise en production sur SharePoint et formation des utilisateurs finaux.' },
 
-            // MISSION 3
-            { id: 'M3', name: 'CHAPITRE IV : STANDARDISATION IM (FÛTS)', start: '2026-01-19', end: '2026-03-06', progress: 96, type: 'mission', dependencies: '' },
-            { id: 'M3-1', name: '6.1 / 6.2 SOP zone sèche (clés)', start: '2026-01-19', end: '2026-02-06', progress: 100, type: 'subtask', dependencies: '' },
-            { id: 'M3-2', name: '6.3 SOP zone humide (Laveuse COMAC)', start: '2026-02-09', end: '2026-02-20', progress: 90, type: 'subtask', dependencies: 'M3-1' },
-            { id: 'M3-3', name: '6.4 Validation, SharePoint et Pérennisation', start: '2026-02-23', end: '2026-03-06', progress: 100, type: 'subtask', dependencies: 'M3-2' },
+            // MISSION 3 : STANDARDISATION FÛTS (Decembre à Février)
+            { id: 'M3', name: 'MISSION 3 : STANDARDISATION IM (FÛTS)', start: '2025-12-01', end: '2026-02-27', progress: 96, type: 'mission', dependencies: '', desc: 'Création de Standards Opératoires (SOP) pour la ligne fûts (Zones sèche et humide).' },
+            { id: 'T3-1', name: 'TÂCHE 1 : Analyse des zones (Sèche/Humide)', start: '2025-12-01', end: '2025-12-19', progress: 100, type: 'subtask', dependencies: '', desc: 'Audit des pratiques actuelles et identification des meilleures méthodes.' },
+            { id: 'T3-2', name: 'TÂCHE 2 : Rédaction SOP zone sèche', start: '2026-01-05', end: '2026-01-23', progress: 100, type: 'subtask', dependencies: 'T3-1', desc: 'Formalisation des standards pour la palettisation, dépalettisation et convoyeurs.' },
+            { id: 'T3-3', name: 'TÂCHE 3 : Rédaction SOP zone humide (COMAC)', start: '2026-01-26', end: '2026-02-13', progress: 90, type: 'subtask', dependencies: 'T3-2', desc: 'Focus sur la laveuse COMAC, points de graissage et nettoyage critique.' },
+            { id: 'T3-4', name: 'TÂCHE 4 : Validation et intégration', start: '2026-02-16', end: '2026-02-27', progress: 95, type: 'subtask', dependencies: 'T3-3', desc: 'Validation par la maintenance et la qualité, publication sur SharePoint.' },
 
-            // TRANSVERSES
-            { id: 'MT', name: 'MISSIONS TRANSVERSES ET PARALLÈLES', start: '2025-09-15', end: '2026-03-06', progress: 100, type: 'mission', dependencies: '' },
-            { id: 'MT-1', name: '7.1 Organisation quotidienne : DCS 1', start: '2025-09-15', end: '2026-03-06', progress: 100, type: 'subtask', dependencies: '' },
-            { id: 'MT-2', name: '7.2 SOP Nettoyages boucheuses (G8, G9, G13)', start: '2025-10-06', end: '2025-10-31', progress: 100, type: 'subtask', dependencies: '' },
-            { id: 'MT-3', name: '7.3 Analyse défauts convoyeurs / Kaizen', start: '2025-12-01', end: '2026-01-16', progress: 100, type: 'subtask', dependencies: '' }
+            // MISSION 4 : TRANSVERSES (Boucheuse Nov->Jan)
+            { id: 'M4', name: 'MISSION 4 : MISSIONS TRANSVERSES', start: '2025-09-15', end: '2026-03-06', progress: 100, type: 'mission', dependencies: '', desc: 'Tâches parallèles d\'amélioration continue et gestion quotidienne.' },
+            { id: 'T4-1', name: 'TÂCHE 1 : Nettoyage Boucheuse (G8, G9, G13)', start: '2025-11-03', end: '2026-01-09', progress: 100, type: 'subtask', dependencies: '', desc: 'Optimisation du protocole de nettoyage des boucheuses.' },
+            { id: 'T4-2', name: 'TÂCHE 2 : Organisation quotidienne DCS 1', start: '2025-09-15', end: '2026-03-06', progress: 100, type: 'subtask', dependencies: '', desc: 'Animation ou participation aux rituels de performance (Daily Control System).' },
+            { id: 'T4-3', name: 'TÂCHE 3 : Analyse défauts convoyeurs', start: '2026-01-12', end: '2026-02-27', progress: 100, type: 'subtask', dependencies: '', desc: 'Étude Kaizen sur la réduction des micro-arrêts liés aux convoyeurs.' }
         ];
 
-        /**
-         * 2. RENDU DU TABLEAU DE GAUCHE (Hiérarchie visuelle)
-         */
-        const taskListBody = document.getElementById('task-list-body');
+        /* ==================================================================
+           B. GESTION DES LOGIQUES & KPI
+           ================================================================== */
+        let ganttChart;
+
+        function getStatusInfo(progress) {
+            if (progress === 100) return { label: 'Terminé', class: 'badge-done', color: 'var(--color-done)' };
+            if (progress > 0) return { label: 'En Cours', class: 'badge-prog', color: 'var(--color-progress)' };
+            return { label: 'À Faire', class: 'badge-todo', color: 'var(--color-todo)' };
+        }
+
+        function calculateKPIs() {
+            const subtasks = tasksData.filter(t => t.type === 'subtask');
+            const totalTasks = subtasks.length;
+            const completedTasks = subtasks.filter(t => t.progress === 100).length;
+            
+            // Calcul de la progression moyenne pondérée des sous-tâches
+            const totalProgress = subtasks.reduce((sum, t) => sum + t.progress, 0);
+            const avgProgress = Math.round(totalProgress / totalTasks);
+
+            // Calcul du temps écoulé (Simulé au jour d'aujourd'hui, on va fixer une date "actuelle" au 15 Février 2026 pour l'exemple)
+            const projectStart = new Date('2025-09-15');
+            const projectEnd = new Date('2026-03-06');
+            const currentDate = new Date('2026-02-15'); // Date simulée pendant le stage
+            
+            const totalDays = Math.round((projectEnd - projectStart) / (1000 * 60 * 60 * 24));
+            const elapsedDays = Math.round((currentDate - projectStart) / (1000 * 60 * 60 * 24));
+            const timePercent = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
+
+            const kpiHtml = `
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: var(--accent-primary);"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Avancement Global</span>
+                        <span class="kpi-value">${avgProgress}%</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: var(--color-done);"><i class="fa-solid fa-check-double"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Tâches Terminées</span>
+                        <span class="kpi-value">${completedTasks} / ${totalTasks}</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: var(--color-progress);"><i class="fa-regular fa-clock"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Temps Écoulé</span>
+                        <span class="kpi-value">${timePercent}% (${elapsedDays} j)</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('kpi-dashboard').innerHTML = kpiHtml;
+        }
+
+        /* ==================================================================
+           C. GÉNÉRATION DE L'INTERFACE (Table + Gantt)
+           ================================================================== */
         
-        function renderTaskTable() {
-            taskListBody.innerHTML = '';
-            tasksData.forEach((task) => {
-                const row = document.createElement('div');
-                // Application de la classe selon le type pour la mise en forme (gras vs normal, fond)
-                const typeClass = task.type === 'mission' ? 'is-mission' : 'is-subtask';
-                row.className = `task-row ${typeClass}`;
-                
-                // Formattage couleur du pourcentage
-                let progColor = '#111827'; // Défaut Noir
-                if (task.type === 'subtask') {
-                    progColor = task.progress === 100 ? 'var(--color-100)' : 'var(--color-90)';
+        // 1. Rendu de la Sidebar (Tableau de gauche)
+        function renderTaskList(filterText = '') {
+            const tbody = document.getElementById('task-list-body');
+            tbody.innerHTML = '';
+            
+            tasksData.forEach(task => {
+                // Filtrage simple
+                if (filterText && !task.name.toLowerCase().includes(filterText.toLowerCase()) && task.type !== 'mission') {
+                    return; // On garde les missions affichées si on filtre, pour la hiérarchie
                 }
+
+                const isMission = task.type === 'mission';
+                const status = getStatusInfo(task.progress);
+                
+                const row = document.createElement('div');
+                row.className = `task-row ${isMission ? 'is-mission' : 'is-subtask'}`;
+                row.onclick = () => openModal(task);
+                
+                // ProgressBar HTML interne
+                const progBarHtml = !isMission ? `
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" style="width: ${task.progress}%; background: ${status.color};"></div>
+                    </div>
+                ` : '';
 
                 row.innerHTML = `
-                    <div class="col-id" style="color: #9CA3AF; font-size: 11px;">${task.id}</div>
-                    <div class="col-name task-name-cell" title="${task.name}">
-                        ${task.name}
+                    <div class="col-id">${task.id}</div>
+                    <div class="col-name" title="${task.name}">
+                        <span class="task-name-text">${task.name}</span>
                     </div>
-                    <div class="col-prog" style="color: ${progColor}; font-weight: ${task.type==='mission'?'700':'600'};">
-                        ${task.progress}%
+                    <div class="col-status">
+                        ${isMission ? '' : `<span class="badge ${status.class}">${status.label}</span>`}
+                    </div>
+                    <div class="col-prog">
+                        <span style="font-weight: ${isMission ? '700' : '600'}; font-size: 12px; color: ${isMission ? 'inherit' : status.color};">${task.progress}%</span>
+                        ${progBarHtml}
                     </div>
                 `;
-                taskListBody.appendChild(row);
+                tbody.appendChild(row);
             });
         }
-        
-        renderTaskTable();
 
-        /**
-         * 3. INITIALISATION DE FRAPPE GANTT
-         */
-        let gantt = new Gantt("#gantt", tasksData, {
-            header_height: 60,
-            column_width: 25,
-            step: 24,
-            view_modes: ['Day', 'Week', 'Month'],
-            bar_height: 24,
-            padding: 12, // 24 + 12*2 = 48px (--row-height)
-            bar_corner_radius: 4,
-            arrow_curve: 5,
-            view_mode: 'Week',
-            date_format: 'YYYY-MM-DD',
-            language: 'fr',
-            custom_popup_html: function(task) {
-                const start = new Date(task.start).toLocaleDateString('fr-FR');
-                const end = new Date(task.end).toLocaleDateString('fr-FR');
-                const badgeColor = task.progress === 100 ? '#10B981' : (task.progress === 90 ? '#F59E0B' : '#4B5563');
-                return `
-                <div style="background:white; padding:15px; border-radius:6px; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1); border:1px solid #E5E7EB; width: 220px;">
-                    <div style="font-weight:700; color:#111827; margin-bottom:8px; font-size:13px; line-height:1.4;">${task.name}</div>
-                    <div style="font-size:12px; color:#6B7280; margin-bottom:10px;">${start} <i class="fa-solid fa-arrow-right" style="margin:0 5px;"></i> ${end}</div>
-                    <div style="display:inline-block; background:${badgeColor}; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold;">
-                        Avancement: ${task.progress}%
-                    </div>
-                </div>`;
-            }
-        });
+        // Fonction de filtrage liée à l'input de recherche
+        function filterTasks() {
+            const val = document.getElementById('task-search').value;
+            renderTaskList(val);
+        }
 
-        // Application des classes CSS spécifiques pour les couleurs des barres
-        function applyCustomGanttStyles() {
-            tasksData.forEach(task => {
-                const bar = document.querySelector(`.gantt .bar-wrapper[data-id="${task.id}"]`);
-                if (bar) {
-                    bar.classList.add(`type-${task.type}`);
-                    bar.classList.add(`prog-${task.progress}`);
+        // 2. Initialisation de Frappe Gantt
+        function initGantt() {
+            ganttChart = new Gantt("#gantt", tasksData, {
+                header_height: 60,
+                column_width: 20, // Plus resserré pour voir plus loin
+                step: 24,
+                view_modes: ['Day', 'Week', 'Month'],
+                bar_height: 28,
+                padding: 12, // 28 + 24 = 52px (--row-height)
+                bar_corner_radius: 6,
+                arrow_curve: 5,
+                view_mode: 'Week',
+                date_format: 'YYYY-MM-DD',
+                language: 'fr',
+                custom_popup_html: function(task) {
+                    // Surcharge du popup par défaut de Frappe Gantt (on utilise notre modal personnalisé au clic plutôt)
+                    // Mais on garde un tooltip propre au survol
+                    const start = new Date(task.start).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+                    const end = new Date(task.end).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+                    const status = getStatusInfo(task.progress);
+                    
+                    return `
+                    <div style="background:#1E293B; color:white; padding:12px 16px; border-radius:8px; box-shadow:0 10px 15px -3px rgba(0,0,0,0.3); width: 240px; border: 1px solid #334155; font-family:'Inter', sans-serif;">
+                        <div style="font-weight:700; font-size:13px; margin-bottom:6px; line-height:1.3;">${task.name}</div>
+                        <div style="font-size:11px; color:#94A3B8; margin-bottom:10px;">
+                            <i class="fa-regular fa-calendar" style="margin-right:4px;"></i> ${start} - ${end}
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:11px; font-weight:600; padding:2px 6px; background:rgba(255,255,255,0.1); border-radius:4px;">${status.label}</span>
+                            <span style="font-size:12px; font-weight:700; color:${status.color};">${task.progress}%</span>
+                        </div>
+                    </div>`;
                 }
             });
+
+            // Application des classes CSS spécifiques après le rendu du SVG
+            applyCustomGanttStyles();
+            
+            // Re-appliquer les styles lors d'un changement de date/scroll
+            document.querySelector('.gantt-container').addEventListener('scroll', () => {
+                document.getElementById('task-list-body').scrollTop = document.querySelector('.gantt-container').scrollTop;
+            });
         }
-        
-        setTimeout(applyCustomGanttStyles, 100);
 
-        // Synchronisation du scroll
-        const ganttContainer = document.querySelector('.gantt-container');
-        ganttContainer.addEventListener('scroll', function() {
-            taskListBody.scrollTop = ganttContainer.scrollTop;
-        });
+        // Injecte les classes CSS (Couleurs) dans les éléments SVG générés
+        function applyCustomGanttStyles() {
+            setTimeout(() => {
+                tasksData.forEach(task => {
+                    const barWrapper = document.querySelector(`.gantt .bar-wrapper[data-id="${task.id}"]`);
+                    if (barWrapper) {
+                        barWrapper.classList.add(`type-${task.type}`);
+                        barWrapper.classList.add(`prog-${task.progress}`);
+                    }
+                });
+            }, 50); // Petit délai pour laisser le SVG se dessiner
+        }
 
-        // Contrôles de vue
-        document.querySelectorAll('.view-btn').forEach(button => {
-            button.addEventListener('click', e => {
-                document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+        // 3. Gestion des boutons de vue (Zoom)
+        document.querySelectorAll('.zoom-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
                 e.target.classList.add('active');
-                gantt.change_view_mode(e.target.getAttribute('data-mode'));
-                setTimeout(applyCustomGanttStyles, 100);
+                ganttChart.change_view_mode(e.target.getAttribute('data-mode'));
+                applyCustomGanttStyles(); // Réappliquer les couleurs
             });
         });
 
-        /**
-         * 4. EXPORT EXCEL ULTRA-PRO (Design Corporate Moderne)
-         */
-        async function exportToModernExcel() {
+        /* ==================================================================
+           D. GESTION DU MODAL DE DÉTAILS
+           ================================================================== */
+        function openModal(task) {
+            document.getElementById('modal-title').innerText = task.name;
+            document.getElementById('modal-start').innerText = new Date(task.start).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('modal-end').innerText = new Date(task.end).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('modal-desc').innerText = task.desc || "Aucune description détaillée.";
+            
+            const status = getStatusInfo(task.progress);
+            const badge = document.getElementById('modal-badge');
+            badge.className = `badge ${status.class}`;
+            badge.innerText = status.label;
+            
+            document.getElementById('modal-progress-bar').style.width = task.progress + '%';
+            document.getElementById('modal-progress-bar').style.background = status.color;
+            document.getElementById('modal-progress-text').innerText = task.progress + '%';
+            document.getElementById('modal-progress-text').style.color = status.color;
+
+            document.getElementById('task-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('task-modal').classList.remove('active');
+        }
+
+        // Fermer le modal en cliquant en dehors
+        document.getElementById('task-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        /* ==================================================================
+           E. EXPORT EXCEL AVANCÉ (MULTI-FEUILLES & STYLES PRO)
+           ================================================================== */
+        async function exportAdvancedExcel() {
             const workbook = new ExcelJS.Workbook();
             workbook.creator = 'Boris Kinnouezan';
-            const sheet = workbook.addWorksheet('Gantt', {
-                views: [{ state: 'frozen', xSplit: 5, ySplit: 2 }] // Fige les colonnes infos et les en-têtes dates
+            workbook.created = new Date();
+
+            // ---------------------------------------------------------
+            // FEUILLE 1 : TABLEAU DE BORD (DATA)
+            // ---------------------------------------------------------
+            const sheetData = workbook.addWorksheet('Tableau de Bord', { properties: { tabColor: { argb: 'FF4F46E5' } }});
+            
+            // En-tête principal
+            sheetData.mergeCells('A1:F2');
+            const titleCell = sheetData.getCell('A1');
+            titleCell.value = 'PLANIFICATION STRATÉGIQUE PFE - LISTE DES TÂCHES';
+            titleCell.font = { name: 'Segoe UI', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+            titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            // En-têtes de colonnes data
+            const dataHeaders = ['Réf', 'Type', 'Nom de la tâche / Mission', 'Date de Début', 'Date de Fin', 'Avancement'];
+            const headerRow = sheetData.getRow(4);
+            dataHeaders.forEach((h, i) => {
+                let cell = headerRow.getCell(i + 1);
+                cell.value = h;
+                cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                cell.border = { bottom: { style: 'medium', color: { argb: 'FF000000' } } };
             });
 
+            // Paramétrage des largeurs
+            sheetData.getColumn(1).width = 10;
+            sheetData.getColumn(2).width = 15;
+            sheetData.getColumn(3).width = 50;
+            sheetData.getColumn(4).width = 15;
+            sheetData.getColumn(5).width = 15;
+            sheetData.getColumn(6).width = 15;
+
+            // Remplissage des données
+            let dRow = 5;
+            tasksData.forEach(task => {
+                const row = sheetData.getRow(dRow);
+                row.getCell(1).value = task.id;
+                row.getCell(2).value = task.type === 'mission' ? 'Mission Globale' : 'Sous-tâche';
+                row.getCell(3).value = task.type === 'mission' ? task.name : '   ↳ ' + task.name;
+                row.getCell(4).value = new Date(task.start);
+                row.getCell(5).value = new Date(task.end);
+                row.getCell(6).value = task.progress / 100;
+
+                // Formatage
+                row.getCell(4).numFmt = 'dd/mm/yyyy';
+                row.getCell(5).numFmt = 'dd/mm/yyyy';
+                row.getCell(6).numFmt = '0%';
+
+                // Style conditionnel Ligne entière
+                if(task.type === 'mission') {
+                    row.font = { bold: true, color: { argb: 'FF0F172A' } };
+                    row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                } else {
+                    row.font = { color: { argb: 'FF475569' } };
+                }
+                dRow++;
+            });
+
+            // Activer l'AutoFilter sur le tableau de bord
+            sheetData.autoFilter = 'A4:F' + (dRow - 1);
+
+
+            // ---------------------------------------------------------
+            // FEUILLE 2 : DIAGRAMME DE GANTT VISUEL
+            // ---------------------------------------------------------
+            const sheetGantt = workbook.addWorksheet('Diagramme de Gantt', { 
+                views: [{ state: 'frozen', xSplit: 3, ySplit: 2 }], // Fige les 3 premières colonnes et les 2 lignes d'en-tête
+                properties: { tabColor: { argb: 'FF10B981' } }
+            });
+
+            // Calcul du spectre temporel (en semaines pour l'export Excel afin que ça soit lisible)
             const minDate = new Date('2025-09-08');
             const maxDate = new Date('2026-03-27');
             let weeks = [];
             let curr = new Date(minDate);
             while (curr <= maxDate) {
                 weeks.push(new Date(curr));
-                curr.setDate(curr.getDate() + 7);
+                curr.setDate(curr.getDate() + 7); // Incrément de 7 jours
             }
 
-            // --- En-têtes Excel ---
-            let row1 = sheet.getRow(1); row1.height = 25;
-            let colIndex = 6;
+            // --- Ligne 1 : Mois ---
+            let row1 = sheetGantt.getRow(1); row1.height = 25;
+            let colIndex = 4;
             let currentMonth = weeks[0].getMonth();
             let startColMonth = colIndex;
 
-            // Ligne 1 : Mois (Design Slate Dark)
             weeks.forEach((weekDate, i) => {
                 if (weekDate.getMonth() !== currentMonth || i === weeks.length - 1) {
                     let endColMonth = i === weeks.length - 1 ? colIndex : colIndex - 1;
                     if (startColMonth <= endColMonth) {
-                        sheet.mergeCells(1, startColMonth, 1, endColMonth);
-                        let cell = sheet.getCell(1, startColMonth);
+                        sheetGantt.mergeCells(1, startColMonth, 1, endColMonth);
+                        let cell = sheetGantt.getCell(1, startColMonth);
                         const mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
                         cell.value = `${mois[currentMonth]} ${weeks[i-1] ? weeks[i-1].getFullYear() : weekDate.getFullYear()}`;
                         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } }; // Slate 800
@@ -397,134 +794,142 @@
                 colIndex++;
             });
 
-            // Ligne 2 : En-têtes Colonnes + Dates (Design Slate Light)
-            let row2 = sheet.getRow(2); row2.height = 20;
-            const headers = ['Réf', 'Description de la Tâche', 'Début', 'Fin', '%'];
+            // --- Ligne 2 : En-têtes Colonnes Fixes + Numéros Semaines ---
+            let row2 = sheetGantt.getRow(2); row2.height = 20;
+            const ganttHeaders = ['Réf', 'Nom de la Tâche', '%'];
             
-            headers.forEach((h, i) => {
+            ganttHeaders.forEach((h, i) => {
                 let cell = row2.getCell(i + 1);
                 cell.value = h;
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } }; // Slate 100
-                cell.font = { bold: true, color: { argb: 'FF334155' }, name: 'Segoe UI', size: 10 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                cell.font = { bold: true, color: { argb: 'FF334155' } };
                 cell.alignment = { horizontal: 'center', vertical: 'middle' };
                 cell.border = { bottom: { style: 'medium', color: { argb: 'FF94A3B8' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
             });
 
             weeks.forEach((weekDate, i) => {
-                let cell = row2.getCell(i + 6);
-                cell.value = weekDate.getDate() + "/" + (weekDate.getMonth() + 1);
+                let cell = row2.getCell(i + 4);
+                // Calcul simple du numéro de semaine ISO approximatif pour affichage
+                let startDate = new Date(weekDate.getFullYear(), 0, 1);
+                let days = Math.floor((weekDate - startDate) / (24 * 60 * 60 * 1000));
+                let weekNum = Math.ceil((weekDate.getDay() + 1 + days) / 7);
+                
+                cell.value = "S" + weekNum;
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-                cell.font = { size: 9, color: { argb: 'FF475569' }, name: 'Segoe UI' };
+                cell.font = { size: 9, color: { argb: 'FF475569' } };
                 cell.alignment = { horizontal: 'center', vertical: 'middle' };
                 cell.border = { bottom: { style: 'medium', color: { argb: 'FF94A3B8' } }, right: { style: 'hair', color: { argb: 'FFE2E8F0' } } };
-                sheet.getColumn(i + 6).width = 4; // Colonne Gantt resserrée
+                sheetGantt.getColumn(i + 4).width = 3.5; // Colonnes étroites pour l'effet de barre
             });
 
-            sheet.getColumn(1).width = 8;
-            sheet.getColumn(2).width = 50;
-            sheet.getColumn(3).width = 12;
-            sheet.getColumn(4).width = 12;
-            sheet.getColumn(5).width = 8;
+            sheetGantt.getColumn(1).width = 8;
+            sheetGantt.getColumn(2).width = 45;
+            sheetGantt.getColumn(3).width = 8;
 
             // --- Lignes de Tâches ---
             let rowIndex = 3;
             tasksData.forEach((task) => {
-                let row = sheet.getRow(rowIndex);
-                row.height = task.type === 'mission' ? 22 : 18; // Ligne plus haute pour les chapitres
+                let row = sheetGantt.getRow(rowIndex);
+                const isMission = task.type === 'mission';
+                row.height = isMission ? 22 : 16;
                 
                 let tStart = new Date(task.start);
                 let tEnd = new Date(task.end);
-                const isMission = task.type === 'mission';
 
                 row.getCell(1).value = task.id;
-                row.getCell(2).value = (isMission ? '' : '   ') + task.name; // Indentation pour sous-tâches
-                row.getCell(3).value = tStart;
-                row.getCell(4).value = tEnd;
-                row.getCell(5).value = (task.progress / 100);
+                row.getCell(2).value = (isMission ? '' : '   ') + task.name;
+                row.getCell(3).value = task.progress / 100;
+                row.getCell(3).numFmt = '0%';
 
-                // Formatage des cellules infos
-                row.getCell(3).numFmt = 'dd/mm/yyyy';
-                row.getCell(4).numFmt = 'dd/mm/yyyy';
-                row.getCell(5).numFmt = '0%';
-                
-                for(let c=1; c<=5; c++) {
+                // Styles des colonnes d'information
+                for(let c=1; c<=3; c++) {
                     let cell = row.getCell(c);
                     cell.alignment = { vertical: 'middle', horizontal: c === 2 ? 'left' : 'center' };
                     cell.border = { bottom: { style: 'hair', color: { argb: 'FFE5E7EB' } } };
-                    
                     if (isMission) {
-                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
-                        cell.font = { bold: true, color: { argb: 'FF111827' }, name: 'Segoe UI' };
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                        cell.font = { bold: true, color: { argb: 'FF0F172A' } };
                     } else {
-                        cell.font = { color: { argb: 'FF374151' }, name: 'Segoe UI' };
+                        cell.font = { color: { argb: 'FF475569' } };
                     }
                 }
 
-                // Tracé du Gantt
+                // Tracé du Gantt Cellule par Cellule (Coloration conditionnelle)
                 weeks.forEach((weekDate, wIndex) => {
-                    let cell = row.getCell(wIndex + 6);
+                    let cell = row.getCell(wIndex + 4);
                     cell.border = { 
-                        bottom: { style: 'hair', color: { argb: isMission ? 'FFD1D5DB' : 'FFF3F4F6' } },
-                        right: { style: 'hair', color: { argb: 'FFF3F4F6' } }
+                        bottom: { style: 'hair', color: { argb: isMission ? 'FFCBD5E1' : 'FFF1F5F9' } },
+                        right: { style: 'hair', color: { argb: 'FFF8FAFC' } }
                     };
                     
-                    if (isMission) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } }; }
+                    if (isMission) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
                     
                     let weekEnd = new Date(weekDate);
                     weekEnd.setDate(weekEnd.getDate() + 6);
                     
-                    // Si la tâche couvre la semaine
+                    // Si la date de la tâche chevauche la semaine courante
                     if (tEnd >= weekDate && tStart <= weekEnd) {
                         let barColor;
-                        if (isMission) barColor = 'FF64748B'; // Gris ardoise pour barre de résumé
-                        else if (task.progress === 100) barColor = 'FF10B981'; // Vert Émeraude
-                        else barColor = 'FFF59E0B'; // Ambre pour 90%
+                        if (isMission) barColor = 'FF334155'; // Slate 700 (Gris foncé)
+                        else if (task.progress === 100) barColor = 'FF10B981'; // Vert
+                        else barColor = 'FFF59E0B'; // Ambre
 
                         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: barColor } };
-                        // Effacer la bordure interne pour faire une barre continue
+                        // Effacement des bordures pour lier les cellules horizontalement
                         cell.border = { 
                             top: { style: 'thin', color: { argb: barColor } },
                             bottom: { style: 'thin', color: { argb: barColor } }
                         };
                     }
                 });
-
                 rowIndex++;
             });
 
-            // Sauvegarde
+            // Sauvegarde Finale
             const buffer = await workbook.xlsx.writeBuffer();
             const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-            saveAs(blob, "Gantt_Boris.xlsx");
+            saveAs(blob, "Gantt_PFE_Boris_Premium.xlsx");
         }
 
-        /**
-         * 5. EXPORT PDF
-         */
+        /* ==================================================================
+           F. EXPORT PDF PROPRE
+           ================================================================== */
         function exportToPDF() {
-            const container = document.getElementById('pdf-container');
+            const container = document.getElementById('main-workspace');
             container.classList.add('pdf-export-mode');
-            const currentMode = gantt.options.view_mode;
-            gantt.change_view_mode('Month'); 
+            
+            // On force la vue au mois pour avoir une vision globale qui tient sur une page
+            const currentMode = ganttChart.options.view_mode;
+            ganttChart.change_view_mode('Month'); 
             
             setTimeout(() => {
                 const svgWidth = document.querySelector('#gantt').getBoundingClientRect().width;
                 const opt = {
-                    margin:       0.2,
-                    filename:     'Gantt_Boris.pdf',
+                    margin:       0.3,
+                    filename:     'Planning_PFE_Boris.pdf',
                     image:        { type: 'jpeg', quality: 1 },
-                    html2canvas:  { scale: 2, useCORS: true, width: svgWidth + 20, windowWidth: svgWidth + 20 },
+                    html2canvas:  { scale: 2, useCORS: true, windowWidth: svgWidth + 50 },
                     jsPDF:        { unit: 'in', format: 'a3', orientation: 'landscape' }
                 };
 
                 html2pdf().set(opt).from(container).save().then(() => {
+                    // Restauration de l'état normal après export
                     container.classList.remove('pdf-export-mode');
-                    gantt.change_view_mode(currentMode); 
+                    ganttChart.change_view_mode(currentMode); 
                     applyCustomGanttStyles();
                 });
-            }, 300);
+            }, 500); // Temps d'attente pour le redimensionnement du SVG
         }
+
+        /* ==================================================================
+           G. DÉMARRAGE DE L'APPLICATION
+           ================================================================== */
+        window.onload = () => {
+            calculateKPIs();
+            renderTaskList();
+            initGantt();
+        };
+
     </script>
 </body>
 </html>
-```
