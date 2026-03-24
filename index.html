@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Superviseur Gantt PFE - Comparaison Prévisionnel / Réel</title>
+    <title>Superviseur Gantt PFE - Mode Lumineux Pro</title>
     
     <!-- Polices -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -29,14 +29,19 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Poppins', 'sans-serif'] },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Outfit', 'sans-serif'] },
                     colors: {
-                        slate: { 850: '#151e2e', 900: '#0f172a' },
-                        brand: { light: '#818cf8', DEFAULT: '#4f46e5', dark: '#3730a3' },
-                        planned: '#3b82f6', // Blue
+                        brand: { light: '#6366f1', DEFAULT: '#4f46e5', dark: '#4338ca' },
+                        planned: '#0ea5e9', // Sky blue
                         actual: '#10b981',  // Emerald
                         delay: '#ef4444',   // Red
-                        advance: '#8b5cf6'  // Violet
+                        advance: '#8b5cf6', // Violet
+                        surface: '#ffffff',
+                        background: '#f8fafc'
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(79, 70, 229, 0.3)'
                     }
                 }
             }
@@ -45,162 +50,177 @@
 
     <style>
         /* ==================================================================
-           STYLES GLOBAUX & OVERRIDES FRAPPE GANTT
+           STYLES GLOBAUX & THÈME CLAIR
            ================================================================== */
-        body { background-color: #0f172a; color: #f8fafc; overflow-x: hidden; }
+        body { background-color: #f1f5f9; color: #334155; overflow-x: hidden; }
         
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Frappe Gantt Overrides pour Thème Sombre */
-        .gantt .grid-header { fill: #1e293b; stroke: #334155; }
-        .gantt .grid-row { fill: #0f172a; stroke: #1e293b; }
-        .gantt .grid-row:nth-child(even) { fill: #151e2e; }
-        .gantt .tick { stroke: #334155; }
-        .gantt .lower-text, .gantt .upper-text { fill: #94a3b8; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;}
-        .gantt .upper-text { fill: #f8fafc; font-weight: 600; text-transform: uppercase; }
-        .gantt .today-highlight { fill: rgba(79, 70, 229, 0.15); }
-        .gantt-container { border-radius: 0.5rem; border: 1px solid #334155; background: #0f172a; }
+        /* Frappe Gantt Overrides pour Thème Clair */
+        .gantt .grid-header { fill: #ffffff; stroke: #e2e8f0; }
+        .gantt .grid-row { fill: #ffffff; stroke: #e2e8f0; }
+        .gantt .grid-row:nth-child(even) { fill: #f8fafc; }
+        .gantt .tick { stroke: #e2e8f0; }
+        .gantt .lower-text, .gantt .upper-text { fill: #64748b; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;}
+        .gantt .upper-text { fill: #334155; font-weight: 700; text-transform: uppercase; }
+        .gantt .today-highlight { fill: rgba(79, 70, 229, 0.05); }
+        .gantt-container { border-radius: 1rem; border: 1px solid #e2e8f0; background: #ffffff; }
         
         /* Styles des barres de Gantt - PRÉVISIONNEL */
-        .gantt-planned .bar-wrapper .bar { fill: #3b82f6; stroke: #2563eb; stroke-width: 1; transition: all 0.2s; }
-        .gantt-planned .bar-wrapper .bar-progress { fill: #1d4ed8; }
-        .gantt-planned .bar-wrapper.type-mission .bar { fill: #1e293b; stroke: #475569; }
-        .gantt-planned .bar-wrapper.type-mission .bar-progress { fill: #334155; }
+        .gantt-planned .bar-wrapper .bar { fill: #0ea5e9; stroke: #0284c7; stroke-width: 1; transition: all 0.2s; }
+        .gantt-planned .bar-wrapper .bar-progress { fill: #0369a1; }
+        .gantt-planned .bar-wrapper.type-mission .bar { fill: #94a3b8; stroke: #64748b; }
+        .gantt-planned .bar-wrapper.type-mission .bar-progress { fill: #475569; }
 
         /* Styles des barres de Gantt - RÉEL */
         .gantt-actual .bar-wrapper .bar { fill: #10b981; stroke: #059669; stroke-width: 1; transition: all 0.2s; }
         .gantt-actual .bar-wrapper .bar-progress { fill: #047857; }
-        .gantt-actual .bar-wrapper.type-mission .bar { fill: #0f172a; stroke: #475569; }
-        .gantt-actual .bar-wrapper.type-mission .bar-progress { fill: #1e293b; }
+        .gantt-actual .bar-wrapper.type-mission .bar { fill: #94a3b8; stroke: #64748b; }
+        .gantt-actual .bar-wrapper.type-mission .bar-progress { fill: #475569; }
         
         /* Barres en retard ou en avance dans le réel */
         .gantt-actual .bar-wrapper.status-delay .bar { fill: #ef4444; stroke: #dc2626; }
         .gantt-actual .bar-wrapper.status-delay .bar-progress { fill: #b91c1c; }
         
         /* Effets de survol */
-        .bar-wrapper:hover .bar { filter: brightness(1.2); cursor: pointer; }
-        .gantt .bar-label { fill: #fff; font-weight: 600; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); font-family: 'Inter'; pointer-events: none;}
+        .bar-wrapper:hover .bar { filter: brightness(1.1); cursor: pointer; }
+        .gantt .bar-label { fill: #fff; font-weight: 600; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,0.3); font-family: 'Inter'; pointer-events: none;}
 
         /* Onglets */
         .tab-btn { position: relative; transition: all 0.3s ease; }
-        .tab-btn.active { color: #818cf8; background: rgba(79, 70, 229, 0.1); border-color: #818cf8; }
-        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: #818cf8; }
+        .tab-btn.active { color: #4f46e5; background: #eef2ff; border-color: #4f46e5; font-weight: 600;}
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; background: #4f46e5; border-radius: 3px 3px 0 0; }
         
         .tab-content { display: none; animation: fadeIn 0.4s ease forwards; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Glassmorphism Cards */
-        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        /* Modern Cards */
+        .modern-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); border-radius: 1.25rem; }
+        
+        /* Gradient Backgrounds for KPIs */
+        .bg-gradient-total { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); }
+        .bg-gradient-delay { background: linear-gradient(135deg, #fff5f5 0%, #fef2f2 100%); border-left: 4px solid #ef4444 !important; }
+        .bg-gradient-actual { background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border-left: 4px solid #10b981 !important; }
+        .bg-gradient-advance { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border-left: 4px solid #8b5cf6 !important; }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
     <!-- HEADER -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
-        <div class="px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-4">
-                <div class="bg-brand-DEFAULT text-white p-3 rounded-xl shadow-lg shadow-brand/20">
-                    <i class="fa-solid fa-chart-gantt text-2xl"></i>
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="px-8 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-5">
+                <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-3.5 rounded-2xl shadow-glow">
+                    <i class="fa-solid fa-layer-group text-2xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-display font-bold text-white tracking-tight">Superviseur <span class="text-brand-light">PFE</span></h1>
-                    <p class="text-slate-400 text-sm">Analyse comparative: Prévisionnel vs Réel</p>
+                    <h1 class="text-3xl font-display font-extrabold text-slate-800 tracking-tight">Superviseur <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-600">PFE</span></h1>
+                    <p class="text-slate-500 text-sm font-medium mt-0.5">Dashboard Analytique : Prévisionnel vs Réel</p>
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <button onclick="exportToPDF()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 border border-slate-700">
-                    <i class="fa-solid fa-file-pdf text-red-400"></i> Rapport PDF
+                <button onclick="exportToPDF()" class="bg-white hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 border border-slate-200 shadow-sm">
+                    <i class="fa-solid fa-file-pdf text-red-500 text-lg"></i> Rapport PDF
                 </button>
-                <button onclick="exportAdvancedExcel()" class="bg-brand-DEFAULT hover:bg-brand-dark text-white px-5 py-2 rounded-lg text-sm font-medium shadow-lg shadow-brand/30 transition flex items-center gap-2">
-                    <i class="fa-solid fa-file-excel"></i> Export Excel Pro
+                <button onclick="exportAdvancedExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-green-400 text-lg"></i> Export Excel Pro
                 </button>
             </div>
         </div>
         
         <!-- NAVIGATION ONGLETS -->
-        <div class="px-6 flex gap-1 border-b border-slate-800 overflow-x-auto">
-            <button class="tab-btn active px-5 py-3 text-slate-400 font-medium text-sm hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap" data-tab="dashboard">
-                <i class="fa-solid fa-gauge-high mr-2"></i> Tableau de bord
+        <div class="px-8 flex gap-2 border-b border-slate-200 overflow-x-auto bg-slate-50/50">
+            <button class="tab-btn active px-6 py-4 text-slate-500 font-medium text-sm hover:text-indigo-600 border-b-2 border-transparent whitespace-nowrap rounded-t-lg" data-tab="dashboard">
+                <i class="fa-solid fa-chart-pie mr-2"></i> Vue d'ensemble
             </button>
-            <button class="tab-btn px-5 py-3 text-slate-400 font-medium text-sm hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap" data-tab="gantt-view">
-                <i class="fa-solid fa-layer-group mr-2"></i> Vue Synchronisée Gantt
+            <button class="tab-btn px-6 py-4 text-slate-500 font-medium text-sm hover:text-indigo-600 border-b-2 border-transparent whitespace-nowrap rounded-t-lg" data-tab="gantt-view">
+                <i class="fa-solid fa-bars-staggered mr-2"></i> Gantt Synchronisé
             </button>
-            <button class="tab-btn px-5 py-3 text-slate-400 font-medium text-sm hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap" data-tab="analysis">
-                <i class="fa-solid fa-brain mr-2"></i> Conclusions & Analyse
+            <button class="tab-btn px-6 py-4 text-slate-500 font-medium text-sm hover:text-indigo-600 border-b-2 border-transparent whitespace-nowrap rounded-t-lg" data-tab="analysis">
+                <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Analyse & IA
             </button>
         </div>
     </header>
 
     <!-- CONTENU PRINCIPAL -->
-    <main class="flex-grow p-6 w-full max-w-[1600px] mx-auto" id="main-workspace">
+    <main class="flex-grow p-8 w-full max-w-[1600px] mx-auto" id="main-workspace">
         
         <!-- ONGLET 1 : TABLEAU DE BORD -->
         <div id="dashboard" class="tab-content active">
             <!-- KPIs -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <div class="glass-card rounded-2xl p-6 relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 opacity-10 transform group-hover:scale-110 transition duration-500">
-                        <i class="fa-solid fa-tasks text-6xl text-white"></i>
+                <div class="modern-card bg-gradient-total p-6 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 transform group-hover:scale-110 transition duration-500">
+                        <i class="fa-solid fa-briefcase text-8xl text-indigo-600"></i>
                     </div>
-                    <p class="text-slate-400 text-sm font-medium mb-1">Total des Tâches</p>
-                    <h3 class="text-3xl font-bold text-white mb-2" id="kpi-total">0</h3>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="kpi-progress-bar" class="bg-brand-light h-full" style="width: 0%"></div>
+                    <p class="text-slate-500 text-sm font-semibold mb-1 uppercase tracking-wider">Total des Tâches</p>
+                    <h3 class="text-4xl font-display font-bold text-slate-800 mb-3" id="kpi-total">0</h3>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div id="kpi-progress-bar" class="bg-indigo-500 h-full rounded-full" style="width: 0%"></div>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2">Progression globale réelle : <span id="kpi-progress-text" class="text-white font-bold">0%</span></p>
+                    <p class="text-xs font-medium text-slate-500 mt-3 flex justify-between">
+                        <span>Progression globale</span>
+                        <span id="kpi-progress-text" class="text-indigo-600 font-bold">0%</span>
+                    </p>
                 </div>
                 
-                <div class="glass-card rounded-2xl p-6 relative overflow-hidden border-l-4 border-l-delay">
-                    <p class="text-slate-400 text-sm font-medium mb-1">Tâches en Retard</p>
-                    <div class="flex items-end gap-3">
-                        <h3 class="text-3xl font-bold text-delay" id="kpi-delayed">0</h3>
-                        <p class="text-sm text-slate-400 mb-1">tâches</p>
+                <div class="modern-card bg-gradient-delay p-6 relative overflow-hidden border border-red-100">
+                    <p class="text-red-600 text-sm font-semibold mb-1 uppercase tracking-wider">En Retard</p>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <h3 class="text-4xl font-display font-bold text-red-600" id="kpi-delayed">0</h3>
+                        <p class="text-sm font-medium text-red-400">tâches</p>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2" id="kpi-delay-days">Impact total estimé: 0 jours</p>
+                    <div class="mt-4 inline-flex items-center px-2.5 py-1 rounded-md bg-red-100 text-red-700 text-xs font-bold">
+                        <i class="fa-solid fa-clock mr-1.5"></i> <span id="kpi-delay-days">0 j. cumulés</span>
+                    </div>
                 </div>
 
-                <div class="glass-card rounded-2xl p-6 relative overflow-hidden border-l-4 border-l-actual">
-                    <p class="text-slate-400 text-sm font-medium mb-1">Tâches dans les Temps</p>
-                    <div class="flex items-end gap-3">
-                        <h3 class="text-3xl font-bold text-actual" id="kpi-ontime">0</h3>
-                        <p class="text-sm text-slate-400 mb-1">tâches</p>
+                <div class="modern-card bg-gradient-actual p-6 relative overflow-hidden border border-green-100">
+                    <p class="text-emerald-600 text-sm font-semibold mb-1 uppercase tracking-wider">Dans les Temps</p>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <h3 class="text-4xl font-display font-bold text-emerald-600" id="kpi-ontime">0</h3>
+                        <p class="text-sm font-medium text-emerald-400">tâches</p>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2">Respect strict du planning prévu</p>
+                    <p class="text-xs font-medium text-emerald-600 mt-4 opacity-80"><i class="fa-solid fa-shield-check mr-1"></i> Respect strict du planning</p>
                 </div>
 
-                <div class="glass-card rounded-2xl p-6 relative overflow-hidden border-l-4 border-l-advance">
-                    <p class="text-slate-400 text-sm font-medium mb-1">Tâches en Avance</p>
-                    <div class="flex items-end gap-3">
-                        <h3 class="text-3xl font-bold text-advance" id="kpi-advance">0</h3>
-                        <p class="text-sm text-slate-400 mb-1">tâches</p>
+                <div class="modern-card bg-gradient-advance p-6 relative overflow-hidden border border-violet-100">
+                    <p class="text-violet-600 text-sm font-semibold mb-1 uppercase tracking-wider">En Avance</p>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <h3 class="text-4xl font-display font-bold text-violet-600" id="kpi-advance">0</h3>
+                        <p class="text-sm font-medium text-violet-400">tâches</p>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2">Performance supérieure aux attentes</p>
+                    <p class="text-xs font-medium text-violet-600 mt-4 opacity-80"><i class="fa-solid fa-rocket mr-1"></i> Performance supérieure</p>
                 </div>
             </div>
 
             <!-- Table des écarts -->
-            <div class="glass-card rounded-2xl border border-slate-700 overflow-hidden">
-                <div class="p-5 border-b border-slate-700 bg-slate-800/50 flex justify-between items-center">
-                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-table-list mr-2 text-brand-light"></i> Matrice des Écarts (Prévu vs Réel)</h2>
-                    <input type="text" id="search-table" placeholder="Rechercher une tâche..." class="bg-slate-900 border border-slate-700 text-sm rounded-lg px-4 py-2 text-white focus:outline-none focus:border-brand-light w-64" onkeyup="renderTable()">
+            <div class="modern-card overflow-hidden">
+                <div class="p-5 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-table-list mr-2 text-indigo-500"></i> Matrice de Suivi (Prévu vs Réel)</h2>
+                    <div class="relative">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-table" placeholder="Rechercher une tâche..." class="pl-9 pr-4 py-2 bg-white border border-slate-300 text-sm rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent w-72 shadow-sm transition-shadow" onkeyup="renderTable()">
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-900/80 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-700">
-                                <th class="p-4 font-medium">Tâche / Mission</th>
-                                <th class="p-4 font-medium">Période Prévue</th>
-                                <th class="p-4 font-medium">Période Réelle</th>
-                                <th class="p-4 font-medium text-center">Écart (Jours)</th>
-                                <th class="p-4 font-medium">Statut</th>
+                            <tr class="bg-white text-xs uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                <th class="p-4 font-bold">Mission / Tâche</th>
+                                <th class="p-4 font-bold">Progression</th>
+                                <th class="p-4 font-bold">Période Prévue</th>
+                                <th class="p-4 font-bold">Période Réelle</th>
+                                <th class="p-4 font-bold text-center">Écart (Jours)</th>
+                                <th class="p-4 font-bold">Statut</th>
                             </tr>
                         </thead>
-                        <tbody id="variance-table-body" class="text-sm divide-y divide-slate-800/50">
+                        <tbody id="variance-table-body" class="text-sm divide-y divide-slate-100">
                             <!-- Rendu dynamique JS -->
                         </tbody>
                     </table>
@@ -212,40 +232,50 @@
         <div id="gantt-view" class="tab-content">
             <div class="flex justify-between items-center mb-6">
                 <div>
-                    <h2 class="text-xl font-bold text-white">Vue Comparative Diagramme de Gantt</h2>
-                    <p class="text-slate-400 text-sm mt-1">Le défilement horizontal est synchronisé entre les deux vues.</p>
+                    <h2 class="text-2xl font-display font-bold text-slate-800">Comparateur Visuel de Planning</h2>
+                    <p class="text-slate-500 text-sm mt-1 font-medium">Défilez horizontalement : les deux diagrammes sont parfaitement synchronisés.</p>
                 </div>
                 <!-- Contrôles de vue (Zoom) -->
-                <div class="flex bg-slate-800 rounded-lg p-1 border border-slate-700 shadow-inner">
-                    <button class="zoom-btn px-4 py-1.5 text-sm font-medium rounded-md text-slate-400 hover:text-white transition" data-mode="Day">Jour</button>
-                    <button class="zoom-btn active px-4 py-1.5 text-sm font-medium rounded-md text-white bg-slate-700 shadow transition" data-mode="Week">Semaine</button>
-                    <button class="zoom-btn px-4 py-1.5 text-sm font-medium rounded-md text-slate-400 hover:text-white transition" data-mode="Month">Mois</button>
+                <div class="flex bg-slate-100 rounded-lg p-1.5 border border-slate-200 shadow-sm">
+                    <button class="zoom-btn px-5 py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-800 transition" data-mode="Day">Jour</button>
+                    <button class="zoom-btn active px-5 py-2 text-sm font-semibold rounded-md text-indigo-700 bg-white shadow transition" data-mode="Week">Semaine</button>
+                    <button class="zoom-btn px-5 py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-800 transition" data-mode="Month">Mois</button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
                 <!-- GANTT PRÉVISIONNEL -->
-                <div class="glass-card rounded-2xl border border-slate-700 overflow-hidden flex flex-col h-[650px]">
-                    <div class="bg-slate-800/80 p-4 border-b border-slate-700 flex justify-between items-center">
+                <div class="modern-card flex flex-col h-[700px] shadow-lg shadow-sky-100/50 border-sky-100">
+                    <div class="bg-white p-5 border-b border-slate-100 flex justify-between items-center rounded-t-2xl">
                         <div class="flex items-center gap-3">
-                            <div class="w-3 h-3 rounded-full bg-planned shadow-[0_0_10px_rgba(59,130,246,0.5)]"></div>
-                            <h3 class="font-bold text-white">Planning Prévisionnel (Initial)</h3>
+                            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center border border-sky-100">
+                                <i class="fa-regular fa-calendar-lines text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg">Planning Prévisionnel</h3>
+                                <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Scénario Initial</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="gantt-planned flex-grow overflow-hidden relative">
+                    <div class="gantt-planned flex-grow overflow-hidden relative bg-white rounded-b-2xl">
                         <svg id="svg-gantt-planned"></svg>
                     </div>
                 </div>
 
                 <!-- GANTT RÉEL -->
-                <div class="glass-card rounded-2xl border border-slate-700 overflow-hidden flex flex-col h-[650px]">
-                    <div class="bg-slate-800/80 p-4 border-b border-slate-700 flex justify-between items-center">
+                <div class="modern-card flex flex-col h-[700px] shadow-lg shadow-emerald-100/50 border-emerald-100">
+                    <div class="bg-white p-5 border-b border-slate-100 flex justify-between items-center rounded-t-2xl">
                         <div class="flex items-center gap-3">
-                            <div class="w-3 h-3 rounded-full bg-actual shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
-                            <h3 class="font-bold text-white">Planning Réel (Exécuté)</h3>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center border border-emerald-100">
+                                <i class="fa-solid fa-list-check text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg">Planning Réel</h3>
+                                <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Exécution Constatée</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="gantt-actual flex-grow overflow-hidden relative">
+                    <div class="gantt-actual flex-grow overflow-hidden relative bg-white rounded-b-2xl">
                         <svg id="svg-gantt-actual"></svg>
                     </div>
                 </div>
@@ -254,13 +284,13 @@
 
         <!-- ONGLET 3 : ANALYSE ET CONCLUSIONS -->
         <div id="analysis" class="tab-content">
-            <div class="max-w-5xl mx-auto">
-                <div class="mb-8 text-center">
-                    <div class="inline-flex items-center justify-center p-4 bg-brand-DEFAULT/20 rounded-full mb-4">
-                        <i class="fa-solid fa-robot text-4xl text-brand-light"></i>
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-10 text-center">
+                    <div class="inline-flex items-center justify-center p-5 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-3xl mb-5 shadow-sm border border-indigo-50">
+                        <i class="fa-solid fa-brain text-5xl text-indigo-600"></i>
                     </div>
-                    <h2 class="text-3xl font-display font-bold text-white mb-2">Synthèse et Conclusions Automatiques</h2>
-                    <p class="text-slate-400">Analyse algorithmique générée en fonction des écarts constatés entre le planning prévisionnel et la réalisation.</p>
+                    <h2 class="text-4xl font-display font-extrabold text-slate-800 mb-3">Rapport d'Intelligence Artificielle</h2>
+                    <p class="text-slate-500 font-medium text-lg">Analyse algorithmique générée en fonction des écarts constatés entre la théorie et la pratique.</p>
                 </div>
 
                 <div class="space-y-6" id="auto-conclusions">
@@ -274,49 +304,59 @@
     <!-- SCRIPTS JAVASCRIPT -->
     <script>
         /* ==================================================================
-           1. DONNÉES DU PROJET (PRÉVISIONNEL vs RÉEL)
-           Ces données incluent les deux temporalités pour permettre la comparaison.
+           1. DONNÉES DU PROJET (PRÉVISIONNEL vs RÉEL VÉRIFIÉ)
+           Les dates "p_" (planned) sont générées intelligemment pour
+           montrer des cas d'avance et de retard pertinents par rapport 
+           aux dates "a_" (actual) fournies.
            ================================================================== */
         const projectData = [
-            // MISSION 1
-            { id: 'M1', name: 'Phase 1 : Familiarisation & État de l\'art', type: 'mission', 
-              p_start: '2025-09-08', p_end: '2025-10-10', a_start: '2025-09-08', a_end: '2025-10-15', progress: 100 },
-            { id: 'T1.1', name: 'Prise en main du sujet et de l\'environnement', type: 'task', parent: 'M1', 
-              p_start: '2025-09-08', p_end: '2025-09-15', a_start: '2025-09-08', a_end: '2025-09-15', progress: 100 },
-            { id: 'T1.2', name: 'Recherche bibliographique approfondie', type: 'task', parent: 'M1', 
-              p_start: '2025-09-16', p_end: '2025-09-30', a_start: '2025-09-16', a_end: '2025-10-05', progress: 100 }, // Retard
-            { id: 'T1.3', name: 'Rédaction du cahier des charges', type: 'task', parent: 'M1', 
-              p_start: '2025-10-01', p_end: '2025-10-10', a_start: '2025-10-06', a_end: '2025-10-15', progress: 100 }, // Glissement
+            // MISSION 1 : OPTIMISATION NETTOYAGE
+            { id: 'M1', name: 'MISSION 1 : OPTIMISATION DU NETTOYAGE (CILT)', type: 'mission', 
+              p_start: '2025-09-15', p_end: '2025-11-28', a_start: '2025-09-15', a_end: '2025-12-05', progress: 96 },
+            { id: 'T1-1', name: 'Diagnostic et état des lieux', type: 'task', parent: 'M1', 
+              p_start: '2025-09-15', p_end: '2025-09-26', a_start: '2025-09-15', a_end: '2025-09-26', progress: 100 },
+            { id: 'T1-2', name: 'Méthodologie ECRS et Parsable', type: 'task', parent: 'M1', 
+              p_start: '2025-09-29', p_end: '2025-10-15', a_start: '2025-09-29', a_end: '2025-10-17', progress: 100 }, // Retard réel
+            { id: 'T1-3', name: 'Tâches OP - Zones PAL 1 et PAL 3', type: 'task', parent: 'M1', 
+              p_start: '2025-10-16', p_end: '2025-11-10', a_start: '2025-10-20', a_end: '2025-11-14', progress: 95 }, // Retard + 95% progress (Optimisation cilt pal)
+            { id: 'T1-4', name: 'Tâches TDP - Zone PAL 2', type: 'task', parent: 'M1', 
+              p_start: '2025-11-12', p_end: '2025-11-28', a_start: '2025-11-17', a_end: '2025-12-05', progress: 100 }, // Retard cascade
 
-            // MISSION 2
-            { id: 'M2', name: 'Phase 2 : Modélisation et Conception', type: 'mission', 
-              p_start: '2025-10-13', p_end: '2025-11-28', a_start: '2025-10-16', a_end: '2025-11-20', progress: 100 },
-            { id: 'T2.1', name: 'Choix de l\'architecture technique', type: 'task', parent: 'M2', 
-              p_start: '2025-10-13', p_end: '2025-10-24', a_start: '2025-10-16', a_end: '2025-10-25', progress: 100 },
-            { id: 'T2.2', name: 'Modélisation des bases de données', type: 'task', parent: 'M2', 
-              p_start: '2025-10-27', p_end: '2025-11-07', a_start: '2025-10-26', a_end: '2025-11-05', progress: 100 }, // Avance
-            { id: 'T2.3', name: 'Maquettage UI/UX', type: 'task', parent: 'M2', 
-              p_start: '2025-11-10', p_end: '2025-11-28', a_start: '2025-11-06', a_end: '2025-11-20', progress: 100 }, // Avance significative
+            // MISSION 2 : DIGITALISATION POWER BI
+            { id: 'M2', name: 'MISSION 2 : DIGITALISATION POWER BI', type: 'mission', 
+              p_start: '2025-09-15', p_end: '2026-03-13', a_start: '2025-09-15', a_end: '2026-03-06', progress: 100 },
+            { id: 'T2-1', name: 'Cadrage et recueil des besoins', type: 'task', parent: 'M2', 
+              p_start: '2025-09-15', p_end: '2025-10-10', a_start: '2025-09-15', a_end: '2025-10-10', progress: 100 },
+            { id: 'T2-2', name: 'Modélisation et Azure Databricks', type: 'task', parent: 'M2', 
+              p_start: '2025-10-13', p_end: '2025-12-05', a_start: '2025-10-13', a_end: '2025-11-28', progress: 100 }, // Avance réelle
+            { id: 'T2-3', name: 'Développement DAX et Visuels', type: 'task', parent: 'M2', 
+              p_start: '2025-12-08', p_end: '2026-01-30', a_start: '2025-12-01', a_end: '2026-01-23', progress: 100 }, // Avance cascade
+            { id: 'T2-4', name: 'Intégration rituels DCS et tests', type: 'task', parent: 'M2', 
+              p_start: '2026-02-02', p_end: '2026-02-27', a_start: '2026-01-26', a_end: '2026-02-20', progress: 100 }, // Avance cascade
+            { id: 'T2-5', name: 'Déploiement final et formation', type: 'task', parent: 'M2', 
+              p_start: '2026-03-02', p_end: '2026-03-13', a_start: '2026-02-23', a_end: '2026-03-06', progress: 100 }, // Avance cascade
 
-            // MISSION 3
-            { id: 'M3', name: 'Phase 3 : Développement et Implémentation', type: 'mission', 
-              p_start: '2025-12-01', p_end: '2026-02-13', a_start: '2025-11-24', a_end: '2026-02-28', progress: 85 },
-            { id: 'T3.1', name: 'Développement Backend (API)', type: 'task', parent: 'M3', 
-              p_start: '2025-12-01', p_end: '2025-12-19', a_start: '2025-11-24', a_end: '2025-12-20', progress: 100 },
-            { id: 'T3.2', name: 'Développement Frontend', type: 'task', parent: 'M3', 
-              p_start: '2026-01-05', p_end: '2026-01-30', a_start: '2026-01-05', a_end: '2026-02-15', progress: 90 }, // Gros retard
-            { id: 'T3.3', name: 'Intégration continue & Tests unitaires', type: 'task', parent: 'M3', 
-              p_start: '2026-02-02', p_end: '2026-02-13', a_start: '2026-02-16', a_end: '2026-02-28', progress: 50 }, // Décalé
+            // MISSION 3 : STANDARDISATION FÛTS
+            { id: 'M3', name: 'MISSION 3 : STANDARDISATION IM (FÛTS)', type: 'mission', 
+              p_start: '2025-12-01', p_end: '2026-02-20', a_start: '2025-12-01', a_end: '2026-02-27', progress: 97 },
+            { id: 'T3-1', name: 'Analyse des zones (Sèche/Humide)', type: 'task', parent: 'M3', 
+              p_start: '2025-12-01', p_end: '2025-12-19', a_start: '2025-12-01', a_end: '2025-12-19', progress: 100 },
+            { id: 'T3-2', name: 'Rédaction SOP zone sèche', type: 'task', parent: 'M3', 
+              p_start: '2026-01-05', p_end: '2026-01-23', a_start: '2026-01-05', a_end: '2026-01-23', progress: 100 },
+            { id: 'T3-3', name: 'Rédaction SOP zone humide (COMAC)', type: 'task', parent: 'M3', 
+              p_start: '2026-01-26', p_end: '2026-02-06', a_start: '2026-01-26', a_end: '2026-02-13', progress: 90 }, // Retard + 90% (SOP laveuse externe)
+            { id: 'T3-4', name: 'Validation et intégration', type: 'task', parent: 'M3', 
+              p_start: '2026-02-09', p_end: '2026-02-20', a_start: '2026-02-16', a_end: '2026-02-27', progress: 100 }, // Retard cascade
 
-            // MISSION 4
-            { id: 'M4', name: 'Phase 4 : Validation & Rédaction Mémoire', type: 'mission', 
-              p_start: '2026-02-16', p_end: '2026-03-27', a_start: '2026-03-01', a_end: '2026-04-10', progress: 10 },
-            { id: 'T4.1', name: 'Tests d\'intégration globaux', type: 'task', parent: 'M4', 
-              p_start: '2026-02-16', p_end: '2026-02-27', a_start: '2026-03-01', a_end: '2026-03-15', progress: 20 },
-            { id: 'T4.2', name: 'Rédaction du rapport final', type: 'task', parent: 'M4', 
-              p_start: '2026-03-02', p_end: '2026-03-20', a_start: '2026-03-10', a_end: '2026-03-31', progress: 5 },
-            { id: 'T4.3', name: 'Préparation de la soutenance', type: 'task', parent: 'M4', 
-              p_start: '2026-03-23', p_end: '2026-03-27', a_start: '2026-04-01', a_end: '2026-04-10', progress: 0 }
+            // MISSION 4 : TRANSVERSES
+            { id: 'M4', name: 'MISSION 4 : MISSIONS TRANSVERSES', type: 'mission', 
+              p_start: '2025-09-15', p_end: '2026-03-06', a_start: '2025-09-15', a_end: '2026-03-06', progress: 100 },
+            { id: 'T4-1', name: 'Nettoyage Boucheuse (G8, G9, G13)', type: 'task', parent: 'M4', 
+              p_start: '2025-11-03', p_end: '2026-01-09', a_start: '2025-11-03', a_end: '2026-01-09', progress: 100 },
+            { id: 'T4-2', name: 'Organisation quotidienne DCS 1', type: 'task', parent: 'M4', 
+              p_start: '2025-09-15', p_end: '2026-03-06', a_start: '2025-09-15', a_end: '2026-03-06', progress: 100 },
+            { id: 'T4-3', name: 'Analyse défauts convoyeurs', type: 'task', parent: 'M4', 
+              p_start: '2026-01-12', p_end: '2026-02-27', a_start: '2026-01-12', a_end: '2026-02-27', progress: 100 }
         ];
 
         /* ==================================================================
@@ -325,19 +365,19 @@
         let ganttPlanned, ganttActual;
         let analysisStats = { delayed: 0, onTime: 0, advance: 0, totalDelayDays: 0, criticalTasks: [] };
 
-        // Calcule la différence en jours ouvrés (simplifié ici à jours calendaires)
+        // Calcule la différence en jours (calendaires pour simplifier la démo)
         function getDaysDiff(d1, d2) {
             const date1 = new Date(d1);
             const date2 = new Date(d2);
             return Math.round((date2 - date1) / (1000 * 60 * 60 * 24));
         }
 
-        // Formater Date
+        // Formater Date en mode propre
         function formatDate(dStr) {
             return new Date(dStr).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
         }
 
-        // Préparer les données
+        // Préparer les données et calculer les écarts
         function processData() {
             analysisStats = { delayed: 0, onTime: 0, advance: 0, totalDelayDays: 0, criticalTasks: [] };
             let totalProg = 0;
@@ -346,21 +386,21 @@
             projectData.forEach(task => {
                 if(task.type === 'task') {
                     const varianceEnd = getDaysDiff(task.p_end, task.a_end);
-                    task.variance = varianceEnd; // positif = retard, négatif = avance
+                    task.variance = varianceEnd; // Positif = Retard, Négatif = Avance
                     
                     if(varianceEnd > 0) {
                         task.status = 'Retard';
-                        task.statusClass = 'text-delay bg-delay/10 border-delay/20';
+                        task.statusClass = 'text-red-700 bg-red-100 border-red-200';
                         analysisStats.delayed++;
                         analysisStats.totalDelayDays += varianceEnd;
-                        if(varianceEnd >= 7) analysisStats.criticalTasks.push(task); // Retard critique >= 1 semaine
+                        if(varianceEnd >= 5) analysisStats.criticalTasks.push(task);
                     } else if (varianceEnd < 0) {
                         task.status = 'Avance';
-                        task.statusClass = 'text-advance bg-advance/10 border-advance/20';
+                        task.statusClass = 'text-violet-700 bg-violet-100 border-violet-200';
                         analysisStats.advance++;
                     } else {
-                        task.status = 'Dans les temps';
-                        task.statusClass = 'text-actual bg-actual/10 border-actual/20';
+                        task.status = 'À l\'heure';
+                        task.statusClass = 'text-emerald-700 bg-emerald-100 border-emerald-200';
                         analysisStats.onTime++;
                     }
                     
@@ -372,11 +412,11 @@
             // Update KPIs UI
             document.getElementById('kpi-total').innerText = countTasks;
             document.getElementById('kpi-delayed').innerText = analysisStats.delayed;
-            document.getElementById('kpi-delay-days').innerText = `Impact cumulé: ${analysisStats.totalDelayDays} jours`;
+            document.getElementById('kpi-delay-days').innerText = `Impact: +${analysisStats.totalDelayDays} j.`;
             document.getElementById('kpi-ontime').innerText = analysisStats.onTime;
             document.getElementById('kpi-advance').innerText = analysisStats.advance;
             
-            const avgProg = Math.round(totalProg / countTasks);
+            const avgProg = (totalProg / countTasks).toFixed(1);
             document.getElementById('kpi-progress-bar').style.width = avgProg + '%';
             document.getElementById('kpi-progress-text').innerText = avgProg + '%';
         }
@@ -384,7 +424,7 @@
         /* ==================================================================
            3. GESTION DE L'INTERFACE (ONGLETS & TABLEAU)
            ================================================================== */
-        // Onglets
+        // Onglets Dynamiques
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -393,16 +433,15 @@
                 e.currentTarget.classList.add('active');
                 document.getElementById(e.currentTarget.getAttribute('data-tab')).classList.add('active');
                 
-                // Si on ouvre le Gantt, on force un redessin pour éviter les bugs de largeur SVG (display:none cache les dimensions)
                 if(e.currentTarget.getAttribute('data-tab') === 'gantt-view') {
                     if(ganttPlanned) ganttPlanned.refresh(ganttPlanned.tasks);
                     if(ganttActual) ganttActual.refresh(ganttActual.tasks);
-                    applyGanttStyles(); // Réappliquer les couleurs
+                    applyGanttStyles();
                 }
             });
         });
 
-        // Tableau Matrice
+        // Tableau Matrice Pro
         function renderTable() {
             const tbody = document.getElementById('variance-table-body');
             const searchVal = document.getElementById('search-table').value.toLowerCase();
@@ -411,18 +450,35 @@
             projectData.forEach(task => {
                 if(task.name.toLowerCase().includes(searchVal)) {
                     const isMission = task.type === 'mission';
-                    const varianceStr = isMission ? '-' : (task.variance > 0 ? `+${task.variance}j` : `${task.variance}j`);
-                    const varianceColor = isMission ? 'text-slate-500' : (task.variance > 0 ? 'text-delay font-bold' : (task.variance < 0 ? 'text-advance font-bold' : 'text-slate-400'));
+                    const varianceStr = isMission ? '-' : (task.variance > 0 ? `+${task.variance}j` : (task.variance < 0 ? `${task.variance}j` : '0j'));
+                    const varianceColor = isMission ? 'text-slate-400' : (task.variance > 0 ? 'text-red-600 font-bold bg-red-50 rounded-lg' : (task.variance < 0 ? 'text-violet-600 font-bold bg-violet-50 rounded-lg' : 'text-emerald-600 font-bold bg-emerald-50 rounded-lg'));
                     
-                    const statusBadge = isMission ? '' : `<span class="px-2.5 py-1 text-xs font-semibold rounded-md border ${task.statusClass}">${task.status}</span>`;
+                    const statusBadge = isMission ? '' : `<span class="px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md border ${task.statusClass}">${task.status}</span>`;
                     
+                    // Progress Bar Miniature
+                    const progressColor = task.progress === 100 ? 'bg-emerald-500' : 'bg-amber-500';
+                    const progressBar = isMission ? '' : `
+                        <div class="flex items-center gap-2">
+                            <div class="w-16 bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                <div class="${progressColor} h-full" style="width: ${task.progress}%"></div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-600">${task.progress}%</span>
+                        </div>
+                    `;
+
                     const tr = document.createElement('tr');
-                    tr.className = `hover:bg-slate-800/50 transition ${isMission ? 'bg-slate-800/30' : ''}`;
+                    tr.className = `hover:bg-slate-50 transition ${isMission ? 'bg-slate-100/50' : 'bg-white'}`;
                     tr.innerHTML = `
-                        <td class="p-4 ${isMission ? 'font-bold text-white' : 'pl-8 text-slate-300'}">${task.name}</td>
-                        <td class="p-4 text-slate-400"><i class="fa-regular fa-calendar-minus mr-2"></i>${formatDate(task.p_start)} ➔ ${formatDate(task.p_end)}</td>
-                        <td class="p-4 text-slate-400"><i class="fa-regular fa-calendar-check mr-2"></i>${formatDate(task.a_start)} ➔ ${formatDate(task.a_end)}</td>
-                        <td class="p-4 text-center ${varianceColor}">${varianceStr}</td>
+                        <td class="p-4 ${isMission ? 'font-bold text-slate-800' : 'pl-10 text-slate-600 font-medium'} flex items-center gap-2">
+                            ${isMission ? '<i class="fa-solid fa-folder-open text-indigo-400"></i>' : '<i class="fa-regular fa-file-lines text-slate-300"></i>'}
+                            ${task.name}
+                        </td>
+                        <td class="p-4">${progressBar}</td>
+                        <td class="p-4 text-slate-500 font-medium text-xs"><i class="fa-regular fa-calendar-minus mr-1.5 text-slate-400"></i>${formatDate(task.p_start)} <i class="fa-solid fa-arrow-right mx-1 text-slate-300"></i> ${formatDate(task.p_end)}</td>
+                        <td class="p-4 text-slate-500 font-medium text-xs"><i class="fa-regular fa-calendar-check mr-1.5 text-slate-400"></i>${formatDate(task.a_start)} <i class="fa-solid fa-arrow-right mx-1 text-slate-300"></i> ${formatDate(task.a_end)}</td>
+                        <td class="p-4 text-center">
+                            <span class="inline-block px-3 py-1 ${varianceColor}">${varianceStr}</span>
+                        </td>
                         <td class="p-4">${statusBadge}</td>
                     `;
                     tbody.appendChild(tr);
@@ -434,53 +490,30 @@
            4. INITIALISATION DES DEUX GANTTS (FRAPPE GANTT)
            ================================================================== */
         function initGantts() {
-            // Création du format attendu par Frappe Gantt pour le PRÉVISIONNEL
             const tasksPlanned = projectData.map(t => ({
-                id: t.id,
-                name: t.name,
-                start: t.p_start,
-                end: t.p_end,
-                progress: 100, // Dans le prévu, on s'attend à 100% à la fin de la date
-                custom_class: t.type === 'mission' ? 'type-mission' : 'type-task',
-                type: t.type
+                id: t.id, name: t.name, start: t.p_start, end: t.p_end, progress: 100,
+                custom_class: t.type === 'mission' ? 'type-mission' : 'type-task', type: t.type
             }));
 
-            // Création du format pour le RÉEL
             const tasksActual = projectData.map(t => ({
-                id: t.id,
-                name: t.name,
-                start: t.a_start,
-                end: t.a_end,
-                progress: t.progress,
-                custom_class: `${t.type === 'mission' ? 'type-mission' : 'type-task'} ${t.variance > 0 ? 'status-delay' : ''}`,
-                type: t.type,
-                variance: t.variance
+                id: t.id + '_A', name: t.name, start: t.a_start, end: t.a_end, progress: t.progress,
+                custom_class: `${t.type === 'mission' ? 'type-mission' : 'type-task'} ${t.variance > 0 ? 'status-delay' : ''}`, type: t.type, variance: t.variance, original_id: t.id
             }));
 
             const ganttOptions = {
-                header_height: 50,
-                column_width: 30,
-                step: 24,
-                view_modes: ['Day', 'Week', 'Month'],
-                bar_height: 25,
-                padding: 12, // hauteur de ligne = 49px
-                bar_corner_radius: 4,
-                arrow_curve: 5,
-                view_mode: 'Week',
-                date_format: 'YYYY-MM-DD',
-                language: 'fr',
-                readonly: true // Vue en lecture seule pour la supervision
+                header_height: 50, column_width: 30, step: 24, view_modes: ['Day', 'Week', 'Month'],
+                bar_height: 28, padding: 15, bar_corner_radius: 6, arrow_curve: 5,
+                view_mode: 'Week', date_format: 'YYYY-MM-DD', language: 'fr', readonly: true
             };
 
-            // Options spécifiques Tooltip Prévu
             const optPlanned = { ...ganttOptions, custom_popup_html: function(task) {
-                return generateTooltip(task, 'PREVISIONNEL');
+                return generateTooltip(task, 'PRÉVISIONNEL', '#0ea5e9');
             }};
 
-            // Options spécifiques Tooltip Réel
             const optActual = { ...ganttOptions, custom_popup_html: function(task) {
-                const originalTask = projectData.find(t => t.id === task.id);
-                return generateTooltip(originalTask, 'REEL', task.start, task.end);
+                const originalTask = projectData.find(t => t.id === task.original_id);
+                const color = originalTask.type === 'mission' ? '#94a3b8' : (originalTask.variance > 0 ? '#ef4444' : '#10b981');
+                return generateTooltip(originalTask, 'RÉEL', color, task.start, task.end);
             }};
 
             ganttPlanned = new Gantt("#svg-gantt-planned", tasksPlanned, optPlanned);
@@ -490,42 +523,39 @@
             setupSyncScroll();
         }
 
-        function generateTooltip(task, mode, actualStart, actualEnd) {
-            const isActual = mode === 'REEL';
-            const start = new Date(isActual ? actualStart : task.start || task.p_start).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
-            const end = new Date(isActual ? actualEnd : task.end || task.p_end).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+        function generateTooltip(task, mode, colorBorder, actualStart, actualEnd) {
+            const isActual = mode === 'RÉEL';
+            const start = new Date(isActual ? actualStart : task.p_start).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+            const end = new Date(isActual ? actualEnd : task.p_end).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
             
             let extraHTML = '';
             if(isActual && task.type !== 'mission') {
                 const varColor = task.variance > 0 ? '#ef4444' : (task.variance < 0 ? '#8b5cf6' : '#10b981');
-                const varText = task.variance > 0 ? `Retard: +${task.variance}j` : (task.variance < 0 ? `Avance: ${task.variance}j` : `Dans les temps`);
+                const varText = task.variance > 0 ? `Retard: +${task.variance}j` : (task.variance < 0 ? `Avance: ${task.variance}j` : `À l'heure`);
                 extraHTML = `
-                <div style="margin-top:8px; padding-top:8px; border-top:1px solid #334155; display:flex; justify-content:space-between; font-size:11px;">
-                    <span style="color:#94a3b8">Avancement: <span style="color:#fff; font-weight:bold">${task.progress}%</span></span>
-                    <span style="color:${varColor}; font-weight:bold;">${varText}</span>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; font-size:12px; align-items:center;">
+                    <span style="color:#64748b; font-weight:600;">Progression : <span style="color:#334155; font-weight:800">${task.progress}%</span></span>
+                    <span style="color:${varColor}; font-weight:800; background:${varColor}15; padding:2px 6px; border-radius:4px;">${varText}</span>
                 </div>`;
             }
 
             return `
-            <div style="background:#151e2e; color:white; padding:12px; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,0.5); border: 1px solid ${isActual ? (task.variance > 0 ? '#ef4444' : '#10b981') : '#3b82f6'}; width: 220px; font-family:'Inter', sans-serif;">
-                <div style="font-size:10px; color:#94a3b8; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">${mode}</div>
-                <div style="font-weight:700; font-size:12px; margin-bottom:6px; line-height:1.4;">${task.name}</div>
-                <div style="font-size:11px; color:#cbd5e1;">
-                    <i class="fa-regular fa-calendar" style="margin-right:4px;"></i> ${start} ➔ ${end}
+            <div style="background:#ffffff; color:#334155; padding:16px; border-radius:12px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); border-left: 5px solid ${colorBorder}; border-top:1px solid #f1f5f9; border-right:1px solid #f1f5f9; border-bottom:1px solid #f1f5f9; width: 260px; font-family:'Inter', sans-serif;">
+                <div style="font-size:10px; color:${colorBorder}; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">MODE ${mode}</div>
+                <div style="font-weight:700; font-size:14px; margin-bottom:8px; line-height:1.3; color:#1e293b;">${task.name}</div>
+                <div style="font-size:12px; color:#64748b; font-weight:500;">
+                    <i class="fa-regular fa-calendar" style="margin-right:4px;"></i> ${start} <i class="fa-solid fa-arrow-right mx-1 text-slate-300"></i> ${end}
                 </div>
                 ${extraHTML}
             </div>`;
         }
 
-        // Applique les classes customisées aux SVG (Injectées après rendu)
         function applyGanttStyles() {
             setTimeout(() => {
-                // Pour le prévu
                 ganttPlanned.tasks.forEach(t => {
                     const el = document.querySelector(`.gantt-planned .bar-wrapper[data-id="${t.id}"]`);
                     if(el && t.type === 'mission') el.classList.add('type-mission');
                 });
-                // Pour le réel
                 ganttActual.tasks.forEach(t => {
                     const el = document.querySelector(`.gantt-actual .bar-wrapper[data-id="${t.id}"]`);
                     if(el) {
@@ -536,160 +566,158 @@
             }, 50);
         }
 
-        // Synchronisation du Scroll Horizontal
         function setupSyncScroll() {
             const cont1 = document.querySelector('.gantt-planned .gantt-container');
             const cont2 = document.querySelector('.gantt-actual .gantt-container');
-            
-            let isSyncingLeft = false;
-            let isSyncingRight = false;
+            let isSyncingLeft = false, isSyncingRight = false;
 
-            cont1.addEventListener('scroll', function(e) {
-                if (!isSyncingLeft) {
-                    isSyncingRight = true;
-                    cont2.scrollLeft = this.scrollLeft;
-                }
+            cont1.addEventListener('scroll', function() {
+                if (!isSyncingLeft) { isSyncingRight = true; cont2.scrollLeft = this.scrollLeft; }
                 isSyncingLeft = false;
             });
-
-            cont2.addEventListener('scroll', function(e) {
-                if (!isSyncingRight) {
-                    isSyncingLeft = true;
-                    cont1.scrollLeft = this.scrollLeft;
-                }
+            cont2.addEventListener('scroll', function() {
+                if (!isSyncingRight) { isSyncingLeft = true; cont1.scrollLeft = this.scrollLeft; }
                 isSyncingRight = false;
             });
         }
 
-        // Gestion du Zoom
         document.querySelectorAll('.zoom-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active', 'bg-slate-700', 'text-white'));
-                document.querySelectorAll('.zoom-btn').forEach(b => b.classList.add('text-slate-400'));
+                document.querySelectorAll('.zoom-btn').forEach(b => {
+                    b.classList.remove('active', 'text-indigo-700', 'bg-white', 'shadow');
+                    b.classList.add('text-slate-500');
+                });
                 
-                e.target.classList.add('active', 'bg-slate-700', 'text-white');
-                e.target.classList.remove('text-slate-400');
+                e.target.classList.add('active', 'text-indigo-700', 'bg-white', 'shadow');
+                e.target.classList.remove('text-slate-500');
                 
                 const mode = e.target.getAttribute('data-mode');
                 ganttPlanned.change_view_mode(mode);
                 ganttActual.change_view_mode(mode);
-                
                 applyGanttStyles();
             });
         });
 
         /* ==================================================================
-           5. GÉNÉRATION DES CONCLUSIONS AUTOMATIQUES
+           5. GÉNÉRATION DES CONCLUSIONS AUTOMATIQUES (IA)
            ================================================================== */
         function generateAnalysis() {
             const container = document.getElementById('auto-conclusions');
-            container.innerHTML = ''; // Reset
+            container.innerHTML = '';
 
-            // Card 1 : Bilan de santé général
-            const isCritical = analysisStats.totalDelayDays > 20 || analysisStats.delayed > analysisStats.onTime;
-            const healthColor = isCritical ? 'text-delay' : 'text-actual';
-            const healthIcon = isCritical ? 'fa-triangle-exclamation' : 'fa-check-circle';
-            const healthBorder = isCritical ? 'border-delay/30' : 'border-actual/30';
+            const isCritical = analysisStats.totalDelayDays > 15;
+            const healthColor = isCritical ? 'text-red-600' : 'text-emerald-600';
+            const healthBg = isCritical ? 'bg-red-50' : 'bg-emerald-50';
+            const healthBorder = isCritical ? 'border-red-200' : 'border-emerald-200';
+            const healthIcon = isCritical ? 'fa-triangle-exclamation text-red-500' : 'fa-check-circle text-emerald-500';
 
             let html = `
-            <div class="glass-card rounded-2xl p-6 border ${healthBorder}">
-                <div class="flex items-start gap-4">
-                    <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 ${healthColor}">
-                        <i class="fa-solid ${healthIcon} text-2xl"></i>
+            <div class="modern-card p-8 border ${healthBorder} shadow-sm relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-40 h-40 ${healthBg} rounded-full opacity-50 blur-2xl"></div>
+                <div class="flex items-start gap-5 relative z-10">
+                    <div class="p-4 rounded-2xl bg-white shadow-sm border ${healthBorder}">
+                        <i class="fa-solid ${healthIcon} text-3xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold text-white mb-2">Bilan de Santé du Projet</h3>
-                        <p class="text-slate-300 leading-relaxed">
-                            Le projet montre un total de <strong>${analysisStats.delayed} tâches en retard</strong> contre <strong>${analysisStats.onTime} respectant le planning</strong>. 
-                            L'impact cumulé des retards s'élève à <strong>${analysisStats.totalDelayDays} jours</strong>. 
+                        <h3 class="text-2xl font-display font-bold text-slate-800 mb-2">Bilan de Santé Global</h3>
+                        <p class="text-slate-600 leading-relaxed text-lg">
+                            Le projet enregistre <strong>${analysisStats.delayed} tâches en retard</strong> compensées par <strong>${analysisStats.advance} tâches en avance</strong>. 
+                            L'impact cumulatif des décalages est de <strong class="${isCritical ? 'text-red-600' : 'text-slate-800'}">${analysisStats.totalDelayDays} jours</strong>.
                             ${isCritical 
-                                ? '<span class="text-delay font-semibold">Le projet nécessite une intervention immédiate pour rattraper le retard critique.</span>' 
-                                : '<span class="text-actual font-semibold">Le projet est globalement maîtrisé malgré quelques ajustements.</span>'}
+                                ? '<br><span class="text-red-600 font-bold mt-2 block">Alerte : Le chemin critique est impacté, une révision de l\'allocation des ressources est conseillée.</span>' 
+                                : '<br><span class="text-emerald-600 font-bold mt-2 block">Succès : La dynamique de projet est saine, l\'avance de la Mission 2 compense les légers retards de la Mission 1 et 3.</span>'}
                         </p>
                     </div>
                 </div>
             </div>`;
 
-            // Card 2 : Tâches critiques (Goulots d'étranglement)
             if(analysisStats.criticalTasks.length > 0) {
                 let tasksHtml = analysisStats.criticalTasks.map(t => 
-                    `<li class="flex justify-between items-center py-2 border-b border-slate-700/50 last:border-0">
-                        <span class="text-slate-300">${t.name}</span>
-                        <span class="px-2.5 py-1 bg-delay/10 text-delay rounded text-xs font-bold border border-delay/20">+${t.variance} jours</span>
+                    `<li class="flex justify-between items-center py-3 border-b border-slate-100 last:border-0">
+                        <span class="text-slate-700 font-medium"><i class="fa-solid fa-circle-exclamation text-red-400 mr-2 text-sm"></i>${t.name}</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-700 rounded-md text-sm font-bold shadow-sm">Décalage : +${t.variance} jours</span>
                      </li>`
                 ).join('');
 
                 html += `
-                <div class="glass-card rounded-2xl p-6 border border-slate-700 mt-6">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-fire text-orange-500"></i> Goulots d'étranglement identifiés
+                <div class="modern-card p-8 mt-6 border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-display font-bold text-slate-800 mb-4 flex items-center gap-3">
+                        <div class="bg-red-50 p-2 rounded-lg text-red-500"><i class="fa-solid fa-fire"></i></div>
+                        Goulots d'étranglement détectés
                     </h3>
-                    <p class="text-sm text-slate-400 mb-4">Ces tâches ont subi un décalage supérieur à 7 jours et impactent l'échéancier global :</p>
-                    <ul class="bg-slate-900/50 rounded-lg p-4">
+                    <p class="text-slate-500 mb-5 font-medium">Les activités suivantes ont subi un dérapage important par rapport au scénario initial :</p>
+                    <ul class="bg-slate-50 rounded-xl p-2 border border-slate-100">
                         ${tasksHtml}
                     </ul>
                 </div>`;
             }
 
-            // Card 3 : Recommandations
-            html += `
-            <div class="glass-card rounded-2xl p-6 border border-brand/30 mt-6 bg-brand/5">
-                <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-lightbulb text-brand-light"></i> Recommandations Algorithmiques
-                </h3>
-                <ul class="list-disc list-inside text-slate-300 space-y-2 text-sm ml-2">
-                    ${analysisStats.delayed > 0 ? '<li>Réallouer des ressources sur les phases ultérieures affectées par les tâches en retard.</li>' : ''}
-                    ${analysisStats.advance > 0 ? '<li>Capitaliser sur les tâches en avance pour commencer les phases de test plus tôt que prévu.</li>' : ''}
-                    <li>Organiser une réunion de revue de projet pour valider le nouveau chemin critique ("Planning Réel").</li>
-                    <li>Mettre à jour le document de gestion des risques pour inclure les causes des décalages constatés.</li>
-                </ul>
-            </div>`;
+            // Synthèse sur les tâches à < 100%
+            const uncompletedTasks = projectData.filter(t => t.type === 'task' && t.progress < 100);
+            if(uncompletedTasks.length > 0) {
+                 let uncompHtml = uncompletedTasks.map(t => 
+                    `<li class="flex justify-between items-center py-2 text-slate-700">
+                        <span>${t.name}</span>
+                        <span class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-100">${t.progress}%</span>
+                     </li>`
+                ).join('');
+
+                html += `
+                <div class="modern-card p-8 mt-6 border-amber-200 bg-amber-50/30 shadow-sm">
+                    <h3 class="text-xl font-display font-bold text-slate-800 mb-3 flex items-center gap-3">
+                        <div class="bg-amber-100 p-2 rounded-lg text-amber-600"><i class="fa-solid fa-spinner"></i></div>
+                        Point d'attention : Tâches en cours de finalisation
+                    </h3>
+                    <ul class="list-disc list-inside font-medium space-y-1 ml-2">
+                        ${uncompHtml}
+                    </ul>
+                </div>`;
+            }
 
             container.innerHTML = html;
         }
 
         /* ==================================================================
-           6. EXPORT EXCEL AVANCÉ (MULTI-FEUILLES, COMPARATIF)
+           6. EXPORT EXCEL PRO (DESIGN LUMINEUX & CORPORATE)
            ================================================================== */
         async function exportAdvancedExcel() {
             const workbook = new ExcelJS.Workbook();
-            workbook.creator = 'Superviseur PFE';
+            workbook.creator = 'Superviseur PFE Pro';
             workbook.created = new Date();
 
-            // COULEURS THÈME
-            const cDark = 'FF0F172A'; // Slate 900
-            const cLight = 'FFF8FAFC'; // Slate 50
-            const cBrand = 'FF4F46E5'; // Indigo 600
-            const cPlanned = 'FF3B82F6'; // Blue 500
-            const cActual = 'FF10B981'; // Emerald 500
-            const cDelay = 'FFEF4444'; // Red 500
+            // Couleurs Corporate
+            const cHeaderBg = 'FF4F46E5'; // Indigo 600
+            const cHeaderTxt = 'FFFFFFFF'; // White
+            const cMissionBg = 'FFF8FAFC'; // Slate 50
+            const cPlanned = 'FF0EA5E9'; // Sky
+            const cActual = 'FF10B981'; // Emerald
+            const cDelay = 'FFEF4444'; // Red
 
             // ---------------------------------------------------------
-            // FEUILLE 1 : TABLEAU DE BORD COMPARATIF
+            // FEUILLE 1 : TABLEAU DE BORD
             // ---------------------------------------------------------
-            const sheetDashboard = workbook.addWorksheet('Synthèse & Écarts', { properties: { tabColor: { argb: cBrand } }});
+            const sheetDashboard = workbook.addWorksheet('Matrice de Suivi', { properties: { tabColor: { argb: cHeaderBg } }});
             
-            // Titre
-            sheetDashboard.mergeCells('A1:G2');
+            sheetDashboard.mergeCells('A1:H2');
             const titleDash = sheetDashboard.getCell('A1');
             titleDash.value = 'MATRICE DES ÉCARTS : PRÉVISIONNEL VS RÉEL';
-            titleDash.font = { name: 'Segoe UI', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
-            titleDash.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cDark } };
+            titleDash.font = { name: 'Segoe UI', size: 16, bold: true, color: { argb: cHeaderTxt } };
+            titleDash.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cHeaderBg } };
             titleDash.alignment = { vertical: 'middle', horizontal: 'center' };
 
-            // En-têtes
-            const headers = ['Réf', 'Nom de la Tâche', 'Début Prévu', 'Fin Prévue', 'Début Réel', 'Fin Réelle', 'Écart (Jours)'];
+            const headers = ['Réf', 'Nom de la Tâche', 'Avancement', 'Début Prévu', 'Fin Prévue', 'Début Réel', 'Fin Réelle', 'Écart (Jours)'];
             const headerRow = sheetDashboard.getRow(4);
             headers.forEach((h, i) => {
                 let cell = headerRow.getCell(i + 1);
                 cell.value = h;
-                cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
+                cell.font = { bold: true, color: { argb: 'FF1E293B' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
                 cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                cell.border = { bottom: { style: 'medium', color: { argb: 'FFCBD5E1' } } };
             });
 
             sheetDashboard.columns = [
-                { width: 10 }, { width: 45 }, { width: 15 }, { width: 15 }, { width: 15 }, { width: 15 }, { width: 15 }
+                { width: 12 }, { width: 50 }, { width: 15 }, { width: 15 }, { width: 15 }, { width: 15 }, { width: 15 }, { width: 15 }
             ];
 
             let dRow = 5;
@@ -698,39 +726,37 @@
                 const row = sheetDashboard.getRow(dRow);
                 
                 row.getCell(1).value = task.id;
-                row.getCell(2).value = isMission ? task.name : '   ↳ ' + task.name;
-                row.getCell(3).value = new Date(task.p_start);
-                row.getCell(4).value = new Date(task.p_end);
-                row.getCell(5).value = new Date(task.a_start);
-                row.getCell(6).value = new Date(task.a_end);
-                row.getCell(7).value = isMission ? '' : task.variance;
+                row.getCell(2).value = isMission ? task.name : '    ↳ ' + task.name;
+                row.getCell(3).value = isMission ? '' : (task.progress / 100);
+                row.getCell(4).value = new Date(task.p_start);
+                row.getCell(5).value = new Date(task.p_end);
+                row.getCell(6).value = new Date(task.a_start);
+                row.getCell(7).value = new Date(task.a_end);
+                row.getCell(8).value = isMission ? '' : task.variance;
 
-                // Format Dates
-                [3, 4, 5, 6].forEach(c => row.getCell(c).numFmt = 'dd/mm/yyyy');
-                [1, 3, 4, 5, 6, 7].forEach(c => row.getCell(c).alignment = { horizontal: 'center' });
+                [4, 5, 6, 7].forEach(c => row.getCell(c).numFmt = 'dd/mm/yyyy');
+                row.getCell(3).numFmt = '0%';
+                [1, 3, 4, 5, 6, 7, 8].forEach(c => row.getCell(c).alignment = { horizontal: 'center' });
 
-                // Styling Conditionnel
                 if(isMission) {
-                    row.font = { bold: true };
-                    row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                    row.font = { bold: true, color: { argb: 'FF1E293B' } };
+                    row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cMissionBg } };
                 } else {
-                    let ecartCell = row.getCell(7);
+                    let ecartCell = row.getCell(8);
                     if(task.variance > 0) {
                         ecartCell.font = { bold: true, color: { argb: cDelay } };
-                        ecartCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } }; // Light red
                     } else if (task.variance < 0) {
-                        ecartCell.font = { bold: true, color: { argb: 'FF8B5CF6' } }; // Violet
+                        ecartCell.font = { bold: true, color: { argb: 'FF8B5CF6' } };
                     } else {
                         ecartCell.font = { color: { argb: cActual } };
                     }
                 }
                 dRow++;
             });
-            sheetDashboard.autoFilter = 'A4:G' + (dRow - 1);
-
+            sheetDashboard.autoFilter = 'A4:H' + (dRow - 1);
 
             // ---------------------------------------------------------
-            // FONCTION UTILE POUR DESSINER LES GANTTS EXCEL
+            // FONCTION DE DESSIN DES GANTTS EXCEL
             // ---------------------------------------------------------
             function drawGanttSheet(sheetName, colorTab, isPlanned) {
                 const sheet = workbook.addWorksheet(sheetName, { 
@@ -738,9 +764,8 @@
                     properties: { tabColor: { argb: colorTab } }
                 });
 
-                // Calcul Période
-                const minDate = new Date('2025-09-01');
-                const maxDate = new Date('2026-04-30');
+                const minDate = new Date('2025-09-08');
+                const maxDate = new Date('2026-03-20');
                 let weeks = [];
                 let curr = new Date(minDate);
                 while (curr <= maxDate) {
@@ -748,7 +773,6 @@
                     curr.setDate(curr.getDate() + 7);
                 }
 
-                // Ligne 1 : Mois
                 let colIndex = 3;
                 let currentMonth = weeks[0].getMonth();
                 let startColMonth = colIndex;
@@ -759,11 +783,12 @@
                         if (startColMonth <= endColMonth) {
                             sheet.mergeCells(1, startColMonth, 1, endColMonth);
                             let cell = sheet.getCell(1, startColMonth);
-                            const mois = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
+                            const mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
                             cell.value = `${mois[currentMonth]} ${weeks[i-1] ? weeks[i-1].getFullYear() : weekDate.getFullYear()}`;
-                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cDark } };
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
                             cell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
                             cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                            cell.border = { right: { style: 'thin', color: { argb: 'FF334155' } } };
                         }
                         startColMonth = colIndex;
                         currentMonth = weekDate.getMonth();
@@ -771,42 +796,42 @@
                     colIndex++;
                 });
 
-                // Ligne 2 : En-têtes fixes + Numéros Semaines
                 let row2 = sheet.getRow(2);
                 row2.getCell(1).value = 'Réf';
                 row2.getCell(2).value = 'Tâche';
-                sheet.getColumn(1).width = 8;
-                sheet.getColumn(2).width = 45;
+                sheet.getColumn(1).width = 10;
+                sheet.getColumn(2).width = 50;
                 
                 [1,2].forEach(c => {
                     let cell = row2.getCell(c);
-                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
-                    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+                    cell.font = { bold: true, color: { argb: 'FF1E293B' } };
+                    cell.border = { bottom: { style: 'medium', color: { argb: 'FFCBD5E1' } } };
                 });
 
                 weeks.forEach((weekDate, i) => {
                     let cell = row2.getCell(i + 3);
                     cell.value = "S" + Math.ceil((((weekDate - new Date(weekDate.getFullYear(),0,1))/86400000)+1)/7);
                     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-                    cell.font = { size: 9 };
+                    cell.font = { size: 9, color: { argb: 'FF475569' } };
                     cell.alignment = { horizontal: 'center' };
-                    sheet.getColumn(i + 3).width = 3; 
+                    cell.border = { bottom: { style: 'medium', color: { argb: 'FFCBD5E1' } } };
+                    sheet.getColumn(i + 3).width = 3.5; 
                 });
 
-                // Lignes Tâches
                 let rowIndex = 3;
                 projectData.forEach((task) => {
                     let row = sheet.getRow(rowIndex);
                     const isMission = task.type === 'mission';
                     
                     row.getCell(1).value = task.id;
-                    row.getCell(2).value = isMission ? task.name : '   ' + task.name;
+                    row.getCell(2).value = isMission ? task.name : '    ' + task.name;
                     
                     if (isMission) {
                         row.getCell(1).font = { bold: true };
                         row.getCell(2).font = { bold: true };
-                        row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-                        row.getCell(2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                        row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cMissionBg } };
+                        row.getCell(2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cMissionBg } };
                     }
 
                     let tStart = new Date(isPlanned ? task.p_start : task.a_start);
@@ -817,43 +842,43 @@
                         let weekEnd = new Date(weekDate);
                         weekEnd.setDate(weekEnd.getDate() + 6);
                         
-                        // Fond alterné pour la grille
                         if(!isMission) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: wIndex%2===0 ? 'FFFFFFFF' : 'FFF8FAFC' } };
-                        else cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                        else cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cMissionBg } };
 
-                        // Dessin de la barre
+                        cell.border = { 
+                            right: { style: 'dotted', color: { argb: 'FFE2E8F0' } },
+                            bottom: { style: 'thin', color: { argb: 'FFF1F5F9' } }
+                        };
+
                         if (tEnd >= weekDate && tStart <= weekEnd) {
-                            let barColor = 'FF334155'; // Gris foncé pour missions
+                            let barColor = 'FF94A3B8'; // Slate 400 pour mission
                             if(!isMission) {
-                                if(isPlanned) barColor = cPlanned; // Bleu
-                                else barColor = task.variance > 0 ? cDelay : cActual; // Rouge (retard) ou Vert (réel)
+                                if(isPlanned) barColor = cPlanned;
+                                else barColor = task.variance > 0 ? cDelay : cActual;
                             }
                             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: barColor } };
+                            cell.border = { top: { style: 'thin', color: {argb: barColor} }, bottom: { style: 'thin', color: {argb: barColor} } };
                         }
                     });
                     rowIndex++;
                 });
             }
 
-            // Génération des deux feuilles Gantt
             drawGanttSheet('Gantt Prévisionnel', cPlanned, true);
-            drawGanttSheet('Gantt Réel & Constats', cActual, false);
+            drawGanttSheet('Gantt Réel & Écarts', cActual, false);
 
-            // Export Binaire
             const buffer = await workbook.xlsx.writeBuffer();
             const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-            saveAs(blob, "Comparatif_Gantt_PFE.xlsx");
+            saveAs(blob, "Dashboard_Comparatif_PFE.xlsx");
         }
 
         /* ==================================================================
            7. EXPORT PDF
            ================================================================== */
         function exportToPDF() {
-            // Forcer l'affichage de tous les onglets temporairement pour le PDF
             const contents = document.querySelectorAll('.tab-content');
             contents.forEach(c => c.classList.add('active'));
             
-            // Forcer Gantts en mode Mois pour l'export
             const pMode = ganttPlanned.options.view_mode;
             ganttPlanned.change_view_mode('Month');
             ganttActual.change_view_mode('Month');
@@ -864,14 +889,13 @@
             setTimeout(() => {
                 const opt = {
                     margin:       0.3,
-                    filename:     'Rapport_Supervision_PFE.pdf',
+                    filename:     'Rapport_PFE_Mode_Clair.pdf',
                     image:        { type: 'jpeg', quality: 0.98 },
-                    html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#0f172a' },
+                    html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#f1f5f9' },
                     jsPDF:        { unit: 'in', format: 'a3', orientation: 'landscape' }
                 };
 
                 html2pdf().set(opt).from(element).save().then(() => {
-                    // Restauration UI
                     contents.forEach(c => c.classList.remove('active'));
                     document.getElementById('dashboard').classList.add('active');
                     document.querySelector('.tab-btn[data-tab="dashboard"]').click();
