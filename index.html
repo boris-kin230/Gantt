@@ -1,109 +1,162 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#06271d">
-  <title>Gantt — Boris KINNOUEZAN</title>
-  <style>
-    :root{
-      --forest:#063c2d;--forest-dark:#06271d;--green:#008f50;--mint:#dff4e8;--lime:#bddb3c;
-      --red:#df252d;--amber:#e6a328;--blue:#2877c7;--purple:#755bc7;--ink:#18251f;
-      --muted:#66746e;--line:#dce6e1;--paper:#f4f7f5;--white:#fff;--label-w:330px;
-      --day-w:5.2px;--shadow:0 12px 34px rgba(6,39,29,.09);--radius:18px
-    }
-    *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper)}
-    body{overflow:hidden}button,select,input{font:inherit}button{color:inherit}.hidden{display:none!important}
-    .app{height:100vh;display:grid;grid-template-rows:76px auto minmax(0,1fr) 34px;overflow:hidden}
-
-    .topbar{display:flex;align-items:center;gap:16px;padding:0 24px;color:#fff;background:
-      radial-gradient(circle at 18% -40%,rgba(0,154,86,.6),transparent 35%),
-      linear-gradient(115deg,#051f17,#06412f 62%,#073326);box-shadow:0 8px 24px rgba(5,31,23,.18);z-index:5}
-    .star{width:42px;height:42px;flex:0 0 42px;background:var(--red);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 56%,79% 94%,50% 72%,21% 94%,32% 56%,2% 35%,39% 35%);filter:drop-shadow(0 7px 10px rgba(223,37,45,.3))}
-    .brand{padding-right:18px;border-right:1px solid rgba(255,255,255,.18)}.brand strong{display:block;font-size:16px;letter-spacing:.13em}.brand span{display:block;margin-top:5px;color:#b9d6cb;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
-    .title-block{min-width:0}.title-block small{display:block;color:#9dd5b9;font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}.title-block h1{margin:5px 0 0;font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .actions{margin-left:auto;display:flex;gap:8px}.btn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid rgba(255,255,255,.23);border-radius:11px;color:#fff;background:rgba(255,255,255,.08);font-size:10px;font-weight:900;cursor:pointer;transition:.18s ease}.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.15)}.btn.primary{border-color:var(--lime);color:#08261c;background:var(--lime)}.key{padding:1px 4px;border:1px solid currentColor;border-radius:4px;font-size:7px;opacity:.6}
-
-    .toolbar{display:flex;align-items:end;gap:10px;padding:12px 24px;background:#fbfdfc;border-bottom:1px solid var(--line);overflow-x:auto;z-index:4}
-    .field{min-width:128px}.field label,.control-label{display:block;margin:0 0 5px 2px;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.field select{width:100%;height:36px;padding:0 10px;border:1px solid #d3dfd9;border-radius:10px;outline:none;color:#263a32;background:#fff;font-size:10px;font-weight:800}
-    .segmented{height:36px;display:flex;padding:3px;border:1px solid #d3dfd9;border-radius:11px;background:#edf3f0}.segmented button{min-width:88px;padding:0 10px;border:0;border-radius:8px;color:#68756f;background:transparent;font-size:9px;font-weight:900;cursor:pointer}.segmented button.active{color:#fff;background:var(--forest);box-shadow:0 4px 12px rgba(6,60,45,.2)}
-    .toggle{height:36px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #d3dfd9;border-radius:10px;background:white;color:#4e6058;font-size:9px;font-weight:800;white-space:nowrap;cursor:pointer}.switch{position:relative;width:31px;height:17px;border-radius:99px;background:#b6c4be;transition:.2s}.switch:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:.2s}.toggle.on .switch{background:var(--green)}.toggle.on .switch:after{transform:translateX(14px)}
-    .legend{margin-left:auto;display:flex;align-items:center;gap:13px;min-width:max-content;padding:0 4px 7px;color:var(--muted);font-size:8px;font-weight:800}.legend span{display:flex;align-items:center;gap:5px}.legend i{display:inline-block;width:18px;height:8px;border-radius:4px}.legend .planned{height:10px;border:2px solid #91a6bd;background:#eaf1f6}.legend .actual{background:var(--green)}.legend .milestone{width:9px;height:9px;border-radius:1px;background:var(--red);transform:rotate(45deg)}
-
-    .workspace{min-height:0;overflow:auto;padding:18px 24px 30px;scroll-behavior:smooth}.workspace::-webkit-scrollbar{width:9px;height:9px}.workspace::-webkit-scrollbar-thumb{background:#c9d6d0;border:2px solid var(--paper);border-radius:10px}
-    .hero{display:flex;align-items:flex-end;gap:18px;margin-bottom:14px}.hero-main{min-width:0}.eyebrow{color:var(--green);font-size:8px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}.hero h2{margin:5px 0 0;font-size:25px;letter-spacing:-.035em;line-height:1.08}.hero p{max-width:760px;margin:7px 0 0;color:var(--muted);font-size:10px;line-height:1.5}.period{margin-left:auto;min-width:max-content;padding:10px 13px;border:1px solid #bedfcd;border-radius:13px;color:var(--forest);background:#ebf8f1;text-align:right}.period small{display:block;font-size:7px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.period strong{display:block;margin-top:4px;font-size:10px}
-
-    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:14px}.kpi{position:relative;min-height:90px;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 6px 20px rgba(6,39,29,.055);overflow:hidden}.kpi:after{content:"";position:absolute;right:-30px;top:-34px;width:82px;height:82px;border-radius:50%;background:var(--mint)}.kpi.blue:after{background:#e6f1fc}.kpi.amber:after{background:#fff1d5}.kpi.red:after{background:#fde7e8}.kpi-label{position:relative;z-index:1;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.kpi-value{position:relative;z-index:1;display:flex;align-items:baseline;gap:5px;margin-top:9px;font-size:25px;font-weight:900;letter-spacing:-.04em}.kpi-value small{font-size:9px;color:var(--muted);letter-spacing:0}.kpi-note{position:relative;z-index:1;margin-top:5px;color:var(--muted);font-size:8px}.kpi-note strong{color:var(--green)}
-
-    .card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfdfc)}.card-head h3{margin:0;font-size:13px}.card-head p{margin:4px 0 0;color:var(--muted);font-size:8px}.head-meta{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:8px;font-weight:800}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:#566860;background:#f7faf8;font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}.pill.green{color:#087044;border-color:#b9dfc9;background:#e8f7ee}.pill.red{color:#a21e25;border-color:#f1c3c5;background:#fde9e9}.pill.amber{color:#7e5304;border-color:#f0d18f;background:#fff4d9}.pill.blue{color:#205e9c;border-color:#c6ddf3;background:#edf6ff}
-
-    .gantt-shell{position:relative;overflow:auto;max-height:calc(100vh - 348px);min-height:335px;scrollbar-color:#b9c8c1 #edf2ef}.gantt-shell::-webkit-scrollbar{width:10px;height:10px}.gantt-shell::-webkit-scrollbar-thumb{background:#b9c8c1;border:2px solid #edf2ef;border-radius:10px}.gantt{position:relative;min-width:100%;background:#fff}
-    .gantt-header{position:sticky;top:0;z-index:8;display:flex;height:58px;background:#fff;border-bottom:1px solid #ccd9d3;box-shadow:0 5px 10px rgba(6,39,29,.04)}.label-head{position:sticky;left:0;z-index:10;flex:0 0 var(--label-w);width:var(--label-w);padding:13px 15px;border-right:1px solid #ccd9d3;background:#f4f8f6}.label-head strong{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.label-head span{display:block;margin-top:5px;color:var(--muted);font-size:8px}.time-head{position:relative;flex:0 0 auto;height:58px;background:#fff}.month-block{position:absolute;top:0;height:29px;display:flex;align-items:center;justify-content:center;border-right:1px solid #d8e3de;color:#31463d;background:#f7faf8;font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;overflow:hidden}.week-block{position:absolute;top:29px;height:29px;display:flex;align-items:center;justify-content:center;border-right:1px solid #e4ebe8;color:#75817c;background:#fff;font-size:7px;font-weight:800;overflow:hidden}
-    .gantt-row{display:flex;min-height:52px;border-bottom:1px solid #e7eeea;background:#fff;transition:.15s ease}.gantt-row:nth-child(even){background:#fcfdfc}.gantt-row:hover{background:#f5faf7}.gantt-row.mission{min-height:62px;background:#eff6f2;border-top:1px solid #cbdcd4;border-bottom-color:#cbdcd4}.gantt-row.mission:hover{background:#e9f3ee}.row-label{position:sticky;left:0;z-index:6;display:flex;align-items:center;gap:9px;flex:0 0 var(--label-w);width:var(--label-w);padding:8px 12px;border-right:1px solid #d7e2dd;background:inherit;box-shadow:6px 0 10px rgba(6,39,29,.025)}.mission .row-label{z-index:7}.collapse{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid #c9d8d1;border-radius:8px;background:#fff;color:var(--forest);font-size:10px;font-weight:900;cursor:pointer}.task-bullet{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;color:#658078;background:#edf3f0;font-size:8px;font-weight:900}.label-copy{min-width:0;flex:1}.label-copy strong{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mission .label-copy strong{font-size:10px;color:var(--forest)}.label-copy span{display:block;margin-top:4px;color:var(--muted);font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .progress-ring{--p:100;--c:var(--green);position:relative;display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#dce6e1 0);font-size:7px;font-weight:900}.progress-ring:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}.progress-ring span{position:relative}
-    .row-time{position:relative;flex:0 0 auto;overflow:hidden;background-image:linear-gradient(to right,rgba(222,231,227,.72) 1px,transparent 1px);background-size:calc(var(--day-w)*7) 100%}.row-time:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--day-w)*5),rgba(6,60,45,.023) calc(var(--day-w)*5),rgba(6,60,45,.023) calc(var(--day-w)*7));pointer-events:none}.planned-bar{position:absolute;height:26px;top:13px;border:2px solid #94a8bb;border-radius:8px;background:rgba(222,234,243,.6);overflow:hidden;opacity:.88;cursor:pointer;transition:.18s ease}.actual-bar{position:absolute;height:14px;top:19px;border:0;border-radius:5px;cursor:pointer;box-shadow:0 3px 8px rgba(5,50,34,.16);overflow:hidden;transition:.18s ease}.actual-bar:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress);background:rgba(0,0,0,.18);border-radius:inherit}.actual-bar:hover,.planned-bar:hover{filter:brightness(1.08);transform:translateY(-1px)}.actual-bar.solo{height:22px;top:15px;border-radius:7px}.bar-label{position:absolute;inset:0;display:flex;align-items:center;padding:0 7px;color:#fff;font-size:7px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.2)}.mission .actual-bar{height:18px;top:22px;border-radius:6px}.mission .planned-bar{height:32px;top:15px;border-color:#748d83;background:#dfeae5}
-    .finish-line{position:absolute;top:0;bottom:0;width:2px;background:var(--red);opacity:.7;z-index:4;pointer-events:none}.finish-line:before{content:"Fin PFE";position:absolute;top:4px;left:5px;padding:3px 5px;border-radius:5px;color:#fff;background:var(--red);font-size:6px;font-weight:900;white-space:nowrap}.milestone-marker{position:absolute;top:50%;width:13px;height:13px;margin:-6px 0 0 -6px;border:2px solid #fff;border-radius:2px;background:var(--red);transform:rotate(45deg);box-shadow:0 3px 8px rgba(223,37,45,.25);cursor:pointer;z-index:5}.milestone-marker:hover{transform:rotate(45deg) scale(1.25)}
-
-    .milestones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:12px 14px;border-top:1px solid var(--line);background:#f9fbfa}.milestone{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #e0e9e5;border-radius:11px;background:#fff;cursor:pointer;transition:.15s ease}.milestone:hover{border-color:#edafb2;transform:translateY(-1px)}.diamond{flex:0 0 9px;width:9px;height:9px;border-radius:1px;background:var(--red);transform:rotate(45deg)}.milestone strong{display:block;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.milestone span{display:block;margin-top:3px;color:var(--muted);font-size:7px}
-    .bottom-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:12px;margin-top:13px}.mission-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:13px}.mission-card{position:relative;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;text-align:left;overflow:hidden;cursor:pointer;transition:.15s ease}.mission-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mission-color)}.mission-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(6,39,29,.08)}.mission-card small{color:var(--muted);font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:.07em}.mission-card strong{display:block;margin-top:6px;font-size:9px;line-height:1.35}.mission-card p{margin:7px 0 0;color:var(--muted);font-size:7px;line-height:1.45}
-    .delivery-list{display:grid;gap:7px;padding:13px}.delivery{display:grid;grid-template-columns:27px 1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px}.delivery-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;color:var(--forest);background:var(--mint);font-size:10px;font-weight:900}.delivery strong{display:block;font-size:8px}.delivery span{display:block;margin-top:3px;color:var(--muted);font-size:7px}
-
-    .footer{display:flex;align-items:center;gap:10px;padding:0 24px;border-top:1px solid var(--line);color:#68776f;background:#fbfdfc;font-size:8px}.footer .spacer{margin-left:auto}.footer strong{color:#32483e}
-    .drawer-shell{position:fixed;inset:0;z-index:30;pointer-events:none}.backdrop{position:absolute;inset:0;background:rgba(4,27,20,.42);opacity:0;transition:.25s}.drawer{position:absolute;top:0;right:0;width:min(460px,92vw);height:100%;padding:22px;background:#fff;box-shadow:-25px 0 70px rgba(0,0,0,.17);transform:translateX(103%);transition:.28s cubic-bezier(.2,.8,.2,1);overflow:auto}.drawer-shell.open{pointer-events:auto}.drawer-shell.open .backdrop{opacity:1}.drawer-shell.open .drawer{transform:none}.close{float:right;width:35px;height:35px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.drawer .eyebrow{margin-top:4px}.drawer h2{margin:10px 0 6px;font-size:22px;line-height:1.15}.drawer>p{margin:0 0 16px;color:var(--muted);font-size:9px;line-height:1.5}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail{padding:10px;border:1px solid var(--line);border-radius:11px}.detail.wide{grid-column:span 2}.detail small{display:block;color:var(--muted);font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:.07em}.detail strong{display:block;margin-top:5px;font-size:9px;line-height:1.45}.drawer-progress{margin-top:13px;padding:12px;border-radius:12px;background:#f2f7f4}.drawer-progress .track{height:8px;margin-top:8px;border-radius:99px;background:#dce7e2;overflow:hidden}.drawer-progress .fill{height:100%;border-radius:inherit;background:var(--green)}
-    .toast{position:fixed;right:18px;bottom:18px;z-index:50;max-width:350px;padding:12px 14px;border-radius:12px;color:white;background:#0a3024;box-shadow:0 16px 38px rgba(0,0,0,.22);font-size:9px;line-height:1.4;transform:translateY(130%);opacity:0;transition:.28s}.toast.show{transform:none;opacity:1}.error{position:fixed;inset:20px;z-index:99;display:none;place-items:center;border-radius:18px;color:#fff;background:#921d24;text-align:center}.error.show{display:grid}
-
-    .presentation .app{grid-template-rows:64px minmax(0,1fr)}.presentation .toolbar,.presentation .footer,.presentation .kpis,.presentation .bottom-grid{display:none}.presentation .workspace{padding:16px 24px 24px}.presentation .hero{margin-bottom:12px}.presentation .hero h2{font-size:28px}.presentation .gantt-shell{max-height:calc(100vh - 190px);min-height:500px}.presentation .card{box-shadow:0 8px 25px rgba(6,39,29,.08)}
-    @media(max-width:1120px){:root{--label-w:290px}.kpis{grid-template-columns:repeat(2,1fr)}.gantt-shell{max-height:520px}.bottom-grid{grid-template-columns:1fr}.mission-cards{grid-template-columns:repeat(2,1fr)}.milestones{grid-template-columns:repeat(3,1fr)}}
-    @media(max-width:760px){body{overflow:auto}.app{height:auto;min-height:100vh;display:block}.topbar{height:72px;padding:0 13px}.brand{display:none}.actions .label{display:none}.toolbar{padding:10px 13px}.legend{display:none}.workspace{overflow:visible;padding:15px 13px 28px}.hero{align-items:flex-start}.period{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.gantt-shell{max-height:570px}.mission-cards{grid-template-columns:1fr}.milestones{grid-template-columns:1fr 1fr}.footer{height:34px;padding:0 13px}}
-    @media(max-width:500px){:root{--label-w:245px}.title-block h1{font-size:15px}.hero h2{font-size:21px}.kpis{grid-template-columns:1fr 1fr}.milestones{grid-template-columns:1fr}.segmented button{min-width:72px}}
-    @media print{body{overflow:visible;background:#fff}.app{display:block;height:auto}.toolbar,.actions,.footer,.bottom-grid,.drawer-shell,.toast{display:none!important}.topbar{height:60px;padding:0 15px}.workspace{overflow:visible;padding:12px 0}.gantt-shell{max-height:none;overflow:visible}.card{box-shadow:none}.gantt{transform:scale(.78);transform-origin:top left;width:128%}.kpis{grid-template-columns:repeat(4,1fr)}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07583d">
+<meta name="description" content="Planning Gantt des missions de Boris KINNOUEZAN à la brasserie HEINEKEN de Marseille.">
+<title>Planning Gantt · Boris KINNOUEZAN</title>
+<style>
+:root{color-scheme:light;--green:#087448;--forest:#07583d;--ink:#20342e;--muted:#67776f;--line:#dce3df;--canvas:#f2f5f3;--panel:#fff;--table-w:650px;--columns:40px minmax(0,1fr) 90px 90px 80px;--day:5px;--row-h:48px;--time-w:980px;--week-offset:0px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font:16px/1.45 "Segoe UI",Inter,Arial,sans-serif;color:var(--ink);background:var(--canvas)}
+body{overflow:hidden}button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.5}button,select,input{accent-color:var(--green)}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #2783c8;outline-offset:3px}svg{display:block;flex:none}button svg{pointer-events:none}
+[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.app{height:100vh;height:100dvh;min-height:420px;display:flex;flex-direction:column}
+.titlebar{display:flex;align-items:center;gap:20px;min-height:64px;padding:10px 24px;color:#fff;background:var(--forest);flex:none}
+.brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;letter-spacing:.035em;white-space:nowrap}.brand-star{color:#f14448;font-size:26px;line-height:1}
+.title-divider{height:28px;width:1px;background:#ffffff33}
+.project-title{display:flex;align-items:center;gap:12px;min-width:0}
+h1{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.site-name{font-size:13px;color:#cae5d8;white-space:nowrap}.owner{margin-left:auto;color:#d5e9e0;font-size:14px;white-space:nowrap}
+.toolbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 24px;background:white;border-bottom:1px solid var(--line);flex:none}
+.control{display:flex;align-items:center;gap:8px}.control>label,.control-label{font-size:14px;color:var(--muted)}select{height:36px;max-width:210px;border:1px solid #cdd8d1;border-radius:5px;background:#fff;padding:0 30px 0 11px;font-size:14px;color:var(--ink)}
+.segment{display:flex;padding:2px;gap:2px;border:1px solid #d6dfd9;border-radius:6px;background:#f3f6f4}
+.segment button{height:30px;padding:0 12px;font-size:14px;border:0;border-radius:4px;background:transparent;color:#65756d;white-space:nowrap}
+.segment button[aria-pressed="true"]{background:#fff;color:var(--forest);font-weight:600;box-shadow:0 1px 4px #1235241c}
+.segment button:hover{background:#e6eee9}
+.baseline-control{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;white-space:nowrap}.baseline-control input{width:17px;height:17px;margin:0}
+.tools-right{display:flex;align-items:center;gap:6px;margin-left:auto}.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 11px;border:1px solid #d2ddd6;border-radius:5px;background:#fff;font-size:14px;white-space:nowrap}
+.icon-button:hover{border-color:#97b1a2;background:#edf5f0}.icon-button.solo{width:36px;padding:0}.fullscreen-button{color:var(--forest);border-color:#b5cfbe;background:#f3f8f5}
+.workspace{flex:1;min-height:0;padding:18px 24px 14px;display:flex;flex-direction:column;gap:12px}
+.view-heading{display:flex;align-items:center;gap:12px;flex:none;min-height:28px}
+.view-heading h2{font-size:16px;line-height:1.2;font-weight:600;margin:0}.view-heading .view-dot{width:8px;height:8px;border-radius:2px;background:var(--green)}
+.period{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;color:#586a61;display:flex;gap:8px;align-items:center}
+.board{position:relative;flex:1;min-height:160px;background:white;border:1px solid #cfdad3;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 12px #1c3b2506}
+.gantt-scroll{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#afc1b6 #eef2ef;scrollbar-width:auto}
+.gantt{width:calc(var(--table-w) + var(--time-w));min-height:100%;position:relative}
+.grid-row{display:flex;position:relative;width:100%;height:var(--row-h);background:#fff;border-bottom:1px solid #e5ebe7}
+.grid-row.task:nth-child(even){background:#fbfcfb}
+.grid-row.group{background:#eef4f0;font-weight:600;border-bottom-color:#d6e1d9}
+.grid-row:hover{background:#f1f7f3}
+.grid-row.selected{background:#e3f0e8;box-shadow:inset 3px 0 0 var(--green)}
+.table-side{position:sticky;left:0;width:var(--table-w);flex:0 0 var(--table-w);z-index:3;display:grid;grid-template-columns:var(--columns);align-items:stretch;background:inherit;border-right:2px solid #c8d8cd}
+.cell{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 8px;border-right:1px solid #e4eae6;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell:last-child{border:0}
+.number-cell{font-size:12px;color:#829087;background:#16382403;padding:0 3px}
+.name-cell{justify-content:flex-start;gap:8px;padding:0 10px}
+.name-button{min-width:0;flex:1;padding:0;background:none;border:0;text-align:left;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name-button:hover{color:var(--green)}
+.group .name-button{font-weight:600}.task .name-cell{padding-left:37px;position:relative}.task .name-cell:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--mission);position:absolute;left:23px}
+.disclosure{width:20px;height:26px;padding:2px;display:grid;place-items:center;border:0;border-radius:3px;background:transparent;color:#50675b;flex:none}
+.disclosure:hover{background:#d9e7df}.disclosure svg{transition:transform .15s}.disclosure[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.mission-chip{width:5px;height:22px;background:var(--mission);border-radius:3px;flex:none}
+.percent{position:relative;width:100%;text-align:right;padding:4px 0 9px;font-size:13px;font-weight:600}
+.percent:before,.percent:after{content:"";position:absolute;left:0;bottom:4px;height:3px;border-radius:2px}
+.percent:before{width:100%;background:#dfe7e1}
+.percent:after{width:var(--p);background:var(--mission)}
+.percent.incomplete{color:#885707}
+.timeline{position:relative;width:var(--time-w);flex:0 0 var(--time-w);overflow:hidden;background-image:linear-gradient(to right,#d7e1da88 1px,transparent 1px),repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--day)*5),#527d5910 calc(var(--day)*5),#527d5910 calc(var(--day)*7));background-size:calc(var(--day)*7) 100%,calc(var(--day)*7) 100%}
+.gantt-head{position:sticky;top:0;z-index:10;height:68px;background:#f6f8f6;border-bottom:1px solid #cbd7ce}
+.gantt-head .table-side{z-index:12}
+.gantt-head .cell{font-size:13px;font-weight:600;color:#586b60}
+.gantt-head .name-cell{padding-left:16px}
+.gantt-head .timeline{background:#f7f9f7}
+.month-tick,.week-tick{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-right:1px solid #d9e3dc;pointer-events:none}
+.month-tick{height:35px;top:0;border-bottom:1px solid #dce4df;color:#3e5648;font-size:14px;font-weight:600}
+.week-tick{height:32px;top:35px;background:#fff;font-size:12px;color:#758479}
+.bar{position:absolute;top:10px;height:24px;padding:0;border:1px solid var(--mission);border-radius:4px;background:var(--tint);color:white;text-align:left;box-shadow:0 1px 2px #13392814;transition:filter .15s}
+.bar:hover{filter:brightness(1.09);box-shadow:0 2px 6px #17382226}.bar-fill{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:2px;background:var(--mission);pointer-events:none}
+.bar-text{position:relative;display:block;padding:0 8px;font-size:12px;line-height:22px;font-weight:600;color:var(--label-color,#fff);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
+.group .bar{top:15px;height:13px;border-radius:1px;overflow:visible}
+.group .bar:before,.group .bar:after{content:"";position:absolute;top:9px;width:0;height:0;border-top:6px solid var(--mission)}
+.group .bar:before{left:-1px;border-right:5px solid transparent}.group .bar:after{right:-1px;border-left:5px solid transparent}.group .bar-fill{border-radius:0}
+.group .bar-text{position:absolute;left:7px;top:-1px;font-size:12px;line-height:13px;padding:0;max-width:calc(100% - 14px)}
+.baseline{position:absolute;top:38px;height:5px;border:1px solid #8c9b92;border-radius:1px;background:#dce3de80;pointer-events:none}
+.milestones-row{height:48px;background:#f8faf8}
+.milestones-row .table-side{grid-template-columns:40px 1fr}.milestones-row .name-cell{padding-left:16px;color:#596e60;font-size:13px}
+.milestones-row .number-cell{color:#708575}
+.jalon{position:absolute;top:9px;width:29px;height:29px;transform:translateX(-50%);display:grid;place-items:center;background:transparent;border:0;padding:6px;z-index:2}
+.jalon:after{content:"";display:block;width:12px;height:12px;transform:rotate(45deg);background:#ca983c;border:2px solid #9a6b1f;border-radius:1px;box-shadow:0 0 0 3px #fff}
+.jalon:hover:after{background:#eed079}
+.project-limit{position:absolute;width:1px;top:0;bottom:0;background:repeating-linear-gradient(to bottom,#ae494956 0,#ae494956 4px,transparent 4px,transparent 8px);pointer-events:none}
+.empty-fill{min-height:40px;display:flex;height:calc(100vh - 400px);max-height:240px;border-bottom:0;background:#fff}
+.empty-fill .timeline{opacity:.6}.empty-fill .table-side{display:block;background:repeating-linear-gradient(0deg,transparent 0,transparent 47px,#e6ebe6 47px,#e6ebe6 48px)}
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px;padding:8px 14px;background:#fafcfb;border-top:1px solid var(--line);flex:none;font-size:12px;color:#65776c}
+.legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.swatch{width:22px;height:8px;border-radius:2px;background:var(--green)}.swatch.planned{height:5px;border:1px solid #8c9b92;background:#dce3de80}.swatch.diamond{width:8px;height:8px;transform:rotate(45deg);border-radius:0;background:#ca983c;border:1px solid #9a6b1f}
+.context-count{white-space:nowrap}
+.hint{font-size:12px;color:#738177;display:flex;justify-content:space-between;gap:12px;flex:none}
+.tooltip{position:fixed;z-index:30;pointer-events:none;max-width:min(360px,calc(100vw - 24px));padding:12px 14px;background:#1d342a;color:white;border:1px solid #385145;border-radius:6px;box-shadow:0 8px 25px #13271d30;font-size:13px;line-height:1.5}
+.tooltip strong{font-size:14px;display:block;margin-bottom:3px}.tooltip span{color:#c3dace;display:block}
+dialog{padding:0;border:0;color:var(--ink);width:440px;max-width:100vw;height:100dvh;max-height:100dvh;margin:0 0 0 auto;box-shadow:-12px 0 44px #12312022;background:white;overflow:auto}
+dialog::backdrop{background:#10271b33;backdrop-filter:blur(1px)}
+.dialog-top{padding:24px;border-bottom:1px solid var(--line);position:relative;background:#f7faf8}
+.dialog-kicker{display:flex;align-items:center;gap:7px;color:var(--green);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-right:35px}
+.dialog-top h2{font-size:24px;line-height:1.25;margin:12px 0 0;letter-spacing:-.025em;padding-right:16px}
+.dialog-close{position:absolute;right:18px;top:18px;width:32px;height:32px;border:1px solid #d2ddd6;background:white;display:grid;place-items:center;border-radius:4px}
+.dialog-body{padding:24px}.dialog-status{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.status-pill{padding:4px 9px;border-radius:4px;background:#e6f3ea;color:#146d40;font-size:12px;font-weight:600}.status-pill.amber{background:#fff1da;color:#885d13}
+.large-progress{height:7px;border-radius:4px;background:#e8eee9;overflow:hidden;margin:12px 0 28px}.large-progress>span{height:100%;display:block;border-radius:4px;background:var(--mission)}
+.detail-dates{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:12px 0 10px}.detail-dates th,.detail-dates td{padding:11px 0;border-bottom:1px solid #e0e8e2;text-align:left}
+.detail-dates th{color:#78877d;font-size:12px;font-weight:500}.detail-dates th:not(:first-child),.detail-dates td:not(:first-child){text-align:right}
+.detail-label{margin:26px 0 8px;font-size:12px;color:#6a7e70;text-transform:uppercase;font-weight:600;letter-spacing:.055em}
+.detail-copy{font-size:16px;line-height:1.6;margin:0}.variance{font-size:13px;color:#78877d;margin:12px 0 0}
+.detail-note{font-size:13px;line-height:1.5;color:#79887e;border-top:1px solid #e2e9e4;padding-top:18px;margin:28px 0 0}
+.detail-milestone-date{font-size:28px;letter-spacing:-.035em;margin:0 0 26px;color:#996c27}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:6px;background:#193c2b;color:white;z-index:50;box-shadow:0 8px 28px #10251930;font-size:14px}
+noscript{display:block;padding:20px;background:#fff2df;color:#74501f}
+@media(min-width:1800px){:root{--table-w:760px;--columns:44px minmax(0,1fr) 100px 100px 90px;--row-h:52px}.cell,.name-button{font-size:16px}.bar{top:12px}.baseline{top:40px}.group .bar{top:17px}}
+@media(max-width:1200px){:root{--table-w:590px;--columns:34px minmax(0,1fr) 84px 84px 74px}.titlebar{gap:16px;padding-inline:16px}.toolbar{gap:12px;padding-inline:16px}.workspace{padding:14px 16px 12px}.site-name{display:none}.control-label{display:none}}
+@media(max-width:900px){:root{--table-w:430px;--columns:32px minmax(0,1fr) 70px}.date-cell{display:none}.toolbar{gap:10px}.owner{display:none}.tools-right{margin-left:auto}.baseline-control{font-size:13px}.hint>span:last-child{display:none}.project-title h1{font-size:18px}}
+@media(max-width:600px){:root{--table-w:280px;--columns:28px minmax(0,1fr) 58px}.titlebar{padding:12px;min-height:56px;gap:12px}.brand{font-size:13px;gap:4px}.brand-star{font-size:22px}.title-divider{display:none}.project-title h1{font-size:16px}.toolbar{padding:10px 12px;gap:9px}.control>label{display:none}select{max-width:185px}.segment button{padding:0 9px}.tools-right{margin-left:0}.fullscreen-button .btn-text{display:none}.workspace{padding:12px 8px 8px;gap:9px}.period{font-size:12px;gap:4px}.period svg{display:none}.view-heading{padding-inline:4px}.view-heading h2{font-size:14px}.view-heading .view-dot{display:none}.name-cell{padding-inline:6px;gap:4px}.task .name-cell{padding-left:18px}.task .name-cell:before{left:9px}.name-button{font-size:14px}.percent{font-size:12px}.cell{padding-inline:4px}.disclosure{width:15px}.mission-chip{width:3px}.legend{gap:12px}.statusbar{padding:8px 10px;flex-wrap:wrap;gap:6px}.context-count{display:none}.hint{padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+@media print{@page{size:A3 landscape;margin:12mm}body{overflow:visible;background:#fff}.app{height:auto;min-height:0}.titlebar{background:white;color:#173c27;padding:0 0 15px}.owner{color:#456450}.site-name,.toolbar,.hint,.statusbar,dialog,.tooltip,.toast{display:none!important}.workspace{display:block;padding:0}.view-heading{margin-bottom:15px}.board,.gantt-scroll{display:block;overflow:visible;min-height:0;border-radius:0}.gantt{width:100%}.gantt-head{position:static}.table-side{position:static}.grid-row{break-inside:avoid}.empty-fill{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="star" aria-hidden="true"></div>
-      <div class="brand"><strong>HEINEKEN</strong><span>Brasserie de Marseille</span></div>
-      <div class="title-block"><small>Projet de fin d’études · Génie industriel</small><h1>Planning directeur — Boris Djahou KINNOUEZAN</h1></div>
-      <div class="actions"><button class="btn" type="button" data-action="print">⇩ <span class="label">Exporter</span></button><button class="btn primary" type="button" data-action="present">▶ <span class="label">Projection</span><span class="key">P</span></button></div>
-    </header>
-
-    <section class="toolbar" aria-label="Commandes du planning">
-      <div class="field"><label for="missionFilter">Périmètre</label><select id="missionFilter"><option value="all">Toutes les missions</option><option value="M1">Mission 1 · CILT</option><option value="M2">Mission 2 · Power BI</option><option value="M3">Mission 3 · Fûts</option><option value="M4">Mission 4 · Transverse</option></select></div>
-      <div><label class="control-label">Niveau de lecture</label><div class="segmented"><button class="active" type="button" data-mode="summary">Synthèse</button><button type="button" data-mode="detail">Détail</button></div></div>
-      <div><label class="control-label">Échelle</label><div class="segmented"><button class="active" type="button" data-zoom="month">Mois</button><button type="button" data-zoom="week">Semaine</button></div></div>
-      <button id="plannedToggle" class="toggle on" type="button"><span class="switch"></span><span>Afficher le prévu</span></button>
-      <div class="legend"><span><i class="planned"></i>Prévisionnel</span><span><i class="actual"></i>Réalisé</span><span><i class="milestone"></i>Jalon</span></div>
-    </section>
-
-    <main class="workspace" id="workspace">
-      <section class="hero"><div class="hero-main"><div class="eyebrow">Organisation du projet</div><h2>Six mois de missions menées en parallèle</h2><p>Le planning met en évidence l’enchaînement des travaux, les chevauchements nécessaires et les principaux livrables obtenus pendant le stage.</p></div><div class="period"><small>Période du projet</small><strong>15 septembre 2025 → 13 mars 2026</strong></div></section>
-      <section class="kpis">
-        <article class="kpi"><div class="kpi-label">Missions structurantes</div><div class="kpi-value">4</div><div class="kpi-note">menées en parallèle</div></article>
-        <article class="kpi blue"><div class="kpi-label">Lots de travail</div><div class="kpi-value">16</div><div class="kpi-note"><strong>15 finalisés</strong> · 1 à consolider</div></article>
-        <article class="kpi amber"><div class="kpi-label">Avancement global</div><div class="kpi-value" id="globalProgress">99,1<small>%</small></div><div class="kpi-note">calculé sur les lots détaillés</div></article>
-        <article class="kpi red"><div class="kpi-label">Durée du PFE</div><div class="kpi-value">26<small>semaines</small></div><div class="kpi-note">du cadrage à la transmission</div></article>
-      </section>
-      <section class="card">
-        <header class="card-head"><div><h3 id="ganttTitle">Vue synthétique des quatre missions</h3><p id="ganttSubtitle">Prévisionnel en contour · Réalisé en couleur</p></div><div class="head-meta"><span id="rowCount" class="pill green">4 lignes</span><span class="pill blue">Cliquez sur une barre</span></div></header>
-        <div id="ganttShell" class="gantt-shell"><div id="gantt" class="gantt"></div></div>
-        <div id="milestones" class="milestones"></div>
-      </section>
-      <section class="bottom-grid">
-        <article class="card"><header class="card-head"><div><h3>Les quatre axes du projet</h3><p>Une phrase par mission pour garder un discours clair face au jury</p></div></header><div id="missionCards" class="mission-cards"></div></article>
-        <article class="card"><header class="card-head"><div><h3>Livrables majeurs</h3><p>Résultats tangibles à mettre en valeur</p></div></header><div class="delivery-list"><div class="delivery"><span class="delivery-icon">C</span><div><strong>CILT palettisation</strong><span>PAL 1, PAL 2, PAL 3 et MSK</span></div><span class="pill green">Livré</span></div><div class="delivery"><span class="delivery-icon">BI</span><div><strong>Rapports Power BI</strong><span>Plus de 10 rapports créés ou améliorés</span></div><span class="pill green">Livré</span></div><div class="delivery"><span class="delivery-icon">S</span><div><strong>SOP zone Fûts</strong><span>Zone sèche et zone humide</span></div><span class="pill amber">Consolidé</span></div></div></article>
-      </section>
-    </main>
-    <footer class="footer"><span><strong>Lecture :</strong> la barre claire représente le planning initial ; la barre colorée représente l’exécution constatée.</span><span class="spacer"></span><span>Boris Djahou KINNOUEZAN · PFE 2025–2026</span></footer>
+<div class="app">
+<header class="titlebar">
+  <div class="brand"><span class="brand-star" aria-hidden="true">★</span>HEINEKEN</div><span class="title-divider" aria-hidden="true"></span>
+  <div class="project-title"><h1>Planning des missions</h1><span class="site-name">Marseille · PFE 2025–2026</span></div>
+  <span class="owner">Boris KINNOUEZAN</span>
+</header>
+<section class="toolbar" aria-label="Commandes du planning">
+  <div class="control"><label for="missionFilter">Mission</label><select id="missionFilter">
+    <option value="all">Toutes les missions</option><option value="M1">01 · CILT</option><option value="M2">02 · Power BI</option><option value="M3">03 · Fûts & SOP</option><option value="M4">04 · Transverse</option>
+  </select></div>
+  <div class="control"><div class="segment" role="group" aria-label="Niveau de détail">
+    <button type="button" data-mode="summary" aria-pressed="false">Synthèse</button><button type="button" data-mode="detail" aria-pressed="true">Détail</button>
+  </div></div>
+  <div class="control"><span class="control-label">Échelle</span><div class="segment" role="group" aria-label="Échelle du calendrier">
+    <button type="button" data-zoom="month" aria-pressed="true">Mois</button><button type="button" data-zoom="week" aria-pressed="false">Semaines</button>
+  </div></div>
+  <label class="baseline-control"><input id="plannedToggle" type="checkbox" checked>Prévisionnel</label>
+  <div class="tools-right">
+    <button class="icon-button solo" type="button" id="printButton" title="Imprimer le planning" aria-label="Imprimer le planning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6zM17 12h1"/></svg></button>
+    <button class="icon-button fullscreen-button" type="button" id="fullscreenButton" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span class="btn-text">Plein écran</span></button>
   </div>
-
-  <div id="drawerShell" class="drawer-shell" aria-hidden="true"><div class="backdrop" data-action="close"></div><aside id="drawer" class="drawer"></aside></div>
-  <div id="toast" class="toast" role="status"></div>
-  <div id="error" class="error"><div><h2>Impossible d’afficher le planning</h2><p id="errorText"></p><button class="btn" onclick="location.reload()">Recharger</button></div></div>
-
-  <script>
-    "use strict";
+</section>
+<main class="workspace">
+  <div class="view-heading"><span class="view-dot" aria-hidden="true"></span><h2 id="viewTitle">Diagramme de Gantt</h2>
+    <span class="period"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><time datetime="2025-09-15">15 sept. 2025</time><span aria-label="au">→</span><time datetime="2026-03-20">20 mars 2026</time></span>
+  </div>
+  <section class="board" aria-label="Planning des missions">
+    <div class="gantt-scroll" id="ganttScroll" tabindex="0" aria-label="Tableau et calendrier défilants"><div class="gantt" id="gantt" role="table" aria-label="Tâches, dates d'exécution et avancement"></div></div>
+    <footer class="statusbar">
+      <div class="legend"><span><i class="swatch" aria-hidden="true"></i>Exécution · avancement</span><span id="baselineLegend"><i class="swatch planned" aria-hidden="true"></i>Prévisionnel</span><span><i class="swatch diamond" aria-hidden="true"></i>Jalon</span></div>
+      <span class="context-count" id="contextCount" aria-live="polite"></span>
+    </footer>
+  </section>
+  <div class="hint"><span>Cliquer sur une tâche ou un jalon pour consulter le détail.</span><span>Dates et avancement repris du planning fourni.</span></div>
+</main>
+</div>
+<dialog id="detailDialog" aria-labelledby="detailTitle"><div id="detailContent"></div></dialog>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript>Activez JavaScript dans votre navigateur pour afficher le diagramme de Gantt.</noscript>
+<script>
+"use strict";
+/* Données du planning fourni. Les pourcentages sont des avancements renseignés,
+   et non une actualisation automatique à la date d'ouverture. */
     var MISSIONS={
       M1:{id:"M1",number:"01",name:"Optimisation du nettoyage CILT",short:"CILT palettisation",color:"#008f50",planned:["2025-09-15","2025-11-28"],actual:["2025-09-15","2025-12-05"],progress:98.8,deliverable:"CILT fin de production PAL 1, PAL 2, PAL 3 et MSK",summary:"Observer le terrain, appliquer ECRS puis structurer des standards CILT utilisables par les opérateurs."},
       M2:{id:"M2",number:"02",name:"Digitalisation et pilotage Power BI",short:"Données & Power BI",color:"#2877c7",planned:["2025-09-15","2026-03-13"],actual:["2025-09-15","2026-03-06"],progress:100,deliverable:"Plus de 10 rapports Power BI créés ou améliorés",summary:"Fiabiliser la chaîne Parsable–Databricks–Power BI et transformer les données CILT en outils de décision."},
@@ -133,86 +186,101 @@
       {id:"J2",mission:"M1",date:"2025-12-05",name:"CILT palettisation consolidées",detail:"PAL 1, PAL 2, PAL 3 et MSK"},
       {id:"J3",mission:"M3",date:"2026-02-27",name:"SOP Fûts intégrées",detail:"Zones sèche et humide"},
       {id:"J4",mission:"M2",date:"2026-03-06",name:"Rapports Power BI transmis",detail:"Plus de 10 rapports créés ou améliorés"},
-      {id:"J5",mission:"M2",date:"2026-03-13",name:"Clôture du PFE",detail:"Bilan et transmission finale"}
+      {id:"J5",mission:"M2",date:"2026-03-20",name:"Fin du stage",detail:"Bilan et transmission finale"}
     ];
-    var state={mode:"summary",zoom:"month",mission:"all",showPlanned:true,present:false,collapsed:new Set()};
-    var START="2025-09-08",END="2026-03-22";
 
-    function esc(value){return String(value==null?"":value).replace(/[&<>\"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c];});}
-    function dateUTC(value){var p=value.split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));}
-    function addDays(date,count){var d=new Date(date.getTime());d.setUTCDate(d.getUTCDate()+count);return d;}
-    function days(a,b){return Math.round((dateUTC(b)-dateUTC(a))/86400000);}
-    function formatDate(value){return dateUTC(value).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});}
-    function weekNumber(value){var d=new Date(value.getTime());d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()+3-(d.getUTCDay()+6)%7);var week1=new Date(Date.UTC(d.getUTCFullYear(),0,4));return 1+Math.round(((d-week1)/86400000-3+(week1.getUTCDay()+6)%7)/7);}
-    function variance(task){return days(task.planned[1],task.actual[1]);}
-    function status(task){var v=variance(task);return v>0?{label:"Décalé de "+v+" j",kind:"amber"}:v<0?{label:"Terminé "+Math.abs(v)+" j avant",kind:"green"}:{label:"Conforme au prévu",kind:"blue"};}
-    function visibleMissions(){return Object.values(MISSIONS).filter(function(m){return state.mission==="all"||m.id===state.mission;});}
-    function visibleTasks(missionId){return TASKS.filter(function(t){return t.mission===missionId;});}
-    function dayWidth(){return state.zoom==="week"?10.5:5.2;}
-    function chartWidth(){return (days(START,END)+1)*dayWidth();}
-    function xFor(value){return days(START,value)*dayWidth();}
-    function widthFor(range){return Math.max(dayWidth()*2,(days(range[0],range[1])+1)*dayWidth());}
-    function colorFor(id){return MISSIONS[id].color;}
-
-    function renderHeader(){
-      var totalW=chartWidth(),start=dateUTC(START),end=dateUTC(END),months="",segmentStart=start;
-      while(segmentStart<=end){var nextMonth=new Date(Date.UTC(segmentStart.getUTCFullYear(),segmentStart.getUTCMonth()+1,1));var segmentEnd=nextMonth>end?addDays(end,1):nextMonth;var left=(segmentStart-start)/86400000*dayWidth();var w=(segmentEnd-segmentStart)/86400000*dayWidth();var label=segmentStart.toLocaleDateString("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"});months+='<div class="month-block" style="left:'+left+'px;width:'+w+'px">'+esc(label)+'</div>';segmentStart=segmentEnd;}
-      var weeks="",weekCursor=new Date(start.getTime());while(weekCursor<=end){var leftW=(weekCursor-start)/86400000*dayWidth();var wW=Math.min(7*dayWidth(),totalW-leftW);weeks+='<div class="week-block" style="left:'+leftW+'px;width:'+wW+'px">S'+weekNumber(weekCursor)+'</div>';weekCursor=addDays(weekCursor,7);}
-      return '<div class="gantt-header"><div class="label-head"><strong>Mission / lot de travail</strong><span>Avancement et livrable associé</span></div><div class="time-head" style="width:'+totalW+'px">'+months+weeks+'</div></div>';
-    }
-    function progressRing(value,color){return '<span class="progress-ring" style="--p:'+value+';--c:'+color+'"><span>'+Math.round(value)+'%</span></span>';}
-    function barMarkup(item,missionId,isMission){
-      var totalW=chartWidth(),planned=item.planned,actual=item.actual,name=isMission?item.short:item.name;
-      var p=state.showPlanned?'<button type="button" class="planned-bar" data-item="'+item.id+'" style="left:'+xFor(planned[0])+'px;width:'+widthFor(planned)+'px" title="Prévu : '+formatDate(planned[0])+' → '+formatDate(planned[1])+'"></button>':"";
-      var a='<button type="button" class="actual-bar '+(!state.showPlanned?"solo":"")+'" data-item="'+item.id+'" style="left:'+xFor(actual[0])+'px;width:'+widthFor(actual)+'px;background:'+colorFor(missionId)+';--progress:'+item.progress+'%"><span class="bar-label">'+esc(name)+'</span></button>';
-      var line=isMission&&item.id==="M2"?'<div class="finish-line" style="left:'+xFor("2026-03-13")+'px"></div>':"";
-      var markers=isMission?MILESTONES.filter(function(m){return m.mission===missionId&&xFor(m.date)>=0&&xFor(m.date)<=totalW;}).map(function(m){return '<button class="milestone-marker" type="button" data-milestone="'+m.id+'" style="left:'+xFor(m.date)+'px" title="'+esc(m.name)+'"></button>';}).join(""):"";
-      return '<div class="row-time" style="width:'+totalW+'px">'+p+a+line+markers+'</div>';
-    }
-    function renderRow(item,missionId,isMission){
-      var m=MISSIONS[missionId],expanded=!state.collapsed.has(missionId);
-      var icon=isMission?'<button class="collapse" type="button" data-collapse="'+missionId+'" title="Déplier ou replier">'+(expanded?"−":"+")+'</button>':'<span class="task-bullet">'+esc(item.id.split("-").pop())+'</span>';
-      var output=isMission?item.deliverable:item.output;
-      var label='<div class="row-label">'+icon+'<span class="label-copy"><strong>'+esc(isMission?item.number+" · "+item.name:item.name)+'</strong><span>'+esc(output)+'</span></span>'+progressRing(item.progress,m.color)+'</div>';
-      return '<div class="gantt-row '+(isMission?"mission":"task")+'" data-row="'+item.id+'">'+label+barMarkup(item,missionId,isMission)+'</div>';
-    }
-    function renderGantt(){
-      document.documentElement.style.setProperty("--day-w",dayWidth()+"px");var rows="",missions=visibleMissions();
-      missions.forEach(function(m){rows+=renderRow(m,m.id,true);if(state.mode==="detail"&&!state.collapsed.has(m.id)){visibleTasks(m.id).forEach(function(t){rows+=renderRow(t,m.id,false);});}});
-      document.getElementById("gantt").innerHTML=renderHeader()+rows;
-      var count=state.mode==="summary"?missions.length:missions.reduce(function(n,m){return n+1+(state.collapsed.has(m.id)?0:visibleTasks(m.id).length);},0);
-      document.getElementById("rowCount").textContent=count+" ligne"+(count>1?"s":"");
-      document.getElementById("ganttTitle").textContent=state.mode==="summary"?"Vue synthétique des quatre missions":"Vue détaillée des lots de travail";
-      document.getElementById("ganttSubtitle").textContent=state.showPlanned?"Prévisionnel en contour · Réalisé en couleur":"Planning réalisé uniquement";
-    }
-    function renderMilestones(){document.getElementById("milestones").innerHTML=MILESTONES.map(function(m){return '<button class="milestone" type="button" data-milestone="'+m.id+'"><span class="diamond"></span><span><strong>'+esc(m.name)+'</strong><span>'+formatDate(m.date)+'</span></span></button>';}).join("");}
-    function renderMissionCards(){document.getElementById("missionCards").innerHTML=Object.values(MISSIONS).map(function(m){return '<button class="mission-card" type="button" data-mission="'+m.id+'" style="--mission-color:'+m.color+'"><small>Mission '+m.number+'</small><strong>'+esc(m.name)+'</strong><p>'+esc(m.summary)+'</p></button>';}).join("");}
-    function findItem(id){return MISSIONS[id]||TASKS.find(function(t){return t.id===id;});}
-    function openItem(id){
-      var item=findItem(id);if(!item)return;var isMission=Boolean(MISSIONS[id]),mission=isMission?item:MISSIONS[item.mission],stat=status(item);
-      var html='<button class="close" type="button" data-action="close">×</button><div class="eyebrow">'+(isMission?"Mission "+item.number:"Lot "+esc(item.id))+'</div><h2>'+esc(item.name)+'</h2><p>'+esc(isMission?item.summary:item.output)+'</p><div class="detail-grid"><div class="detail"><small>Début prévu</small><strong>'+formatDate(item.planned[0])+'</strong></div><div class="detail"><small>Fin prévue</small><strong>'+formatDate(item.planned[1])+'</strong></div><div class="detail"><small>Début réalisé</small><strong>'+formatDate(item.actual[0])+'</strong></div><div class="detail"><small>Fin réalisée</small><strong>'+formatDate(item.actual[1])+'</strong></div><div class="detail wide"><small>Écart de calendrier</small><strong><span class="pill '+stat.kind+'">'+esc(stat.label)+'</span></strong></div><div class="detail wide"><small>Livrable / résultat</small><strong>'+esc(isMission?item.deliverable:item.output)+'</strong></div></div><div class="drawer-progress"><strong style="font-size:9px">Avancement · '+item.progress.toFixed(1).replace(".",",")+' %</strong><div class="track"><div class="fill" style="width:'+item.progress+'%;background:'+mission.color+'"></div></div></div>';
-      document.getElementById("drawer").innerHTML=html;document.getElementById("drawerShell").classList.add("open");document.getElementById("drawerShell").setAttribute("aria-hidden","false");
-    }
-    function openMilestone(id){var m=MILESTONES.find(function(x){return x.id===id;});if(!m)return;var html='<button class="close" type="button" data-action="close">×</button><div class="eyebrow">Jalon du projet</div><h2>'+esc(m.name)+'</h2><p>'+esc(m.detail)+'</p><div class="detail-grid"><div class="detail wide"><small>Date</small><strong>'+formatDate(m.date)+'</strong></div><div class="detail wide"><small>Rôle dans le planning</small><strong>Point de validation ou de transmission structurant pour la suite du projet.</strong></div></div>';document.getElementById("drawer").innerHTML=html;document.getElementById("drawerShell").classList.add("open");document.getElementById("drawerShell").setAttribute("aria-hidden","false");}
-    function closeDrawer(){document.getElementById("drawerShell").classList.remove("open");document.getElementById("drawerShell").setAttribute("aria-hidden","true");}
-    function showToast(message){var t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(function(){t.classList.remove("show");},2800);}
-    function togglePresentation(){state.present=!state.present;document.body.classList.toggle("presentation",state.present);if(state.present&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){});}else if(!state.present&&document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(function(){});}showToast(state.present?"Mode projection activé — touche P ou Échap pour quitter.":"Mode projection désactivé.");}
-
-    document.addEventListener("click",function(event){
-      var mode=event.target.closest("[data-mode]");if(mode){state.mode=mode.getAttribute("data-mode");document.querySelectorAll("[data-mode]").forEach(function(b){b.classList.toggle("active",b===mode);});renderGantt();return;}
-      var zoom=event.target.closest("[data-zoom]");if(zoom){state.zoom=zoom.getAttribute("data-zoom");document.querySelectorAll("[data-zoom]").forEach(function(b){b.classList.toggle("active",b===zoom);});renderGantt();return;}
-      var collapse=event.target.closest("[data-collapse]");if(collapse){var id=collapse.getAttribute("data-collapse");state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderGantt();return;}
-      var item=event.target.closest("[data-item]");if(item){openItem(item.getAttribute("data-item"));return;}
-      var milestone=event.target.closest("[data-milestone]");if(milestone){openMilestone(milestone.getAttribute("data-milestone"));return;}
-      var mission=event.target.closest("[data-mission]");if(mission){state.mission=mission.getAttribute("data-mission");document.getElementById("missionFilter").value=state.mission;state.mode="detail";document.querySelectorAll("[data-mode]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-mode")==="detail");});renderGantt();showToast("Focus appliqué : "+MISSIONS[state.mission].name);return;}
-      var action=event.target.closest("[data-action]");if(!action)return;var type=action.getAttribute("data-action");if(type==="close")closeDrawer();if(type==="print")window.print();if(type==="present")togglePresentation();
-    });
-    document.getElementById("missionFilter").addEventListener("change",function(event){state.mission=event.target.value;renderGantt();});
-    document.getElementById("plannedToggle").addEventListener("click",function(){state.showPlanned=!state.showPlanned;this.classList.toggle("on",state.showPlanned);renderGantt();});
-    document.addEventListener("keydown",function(event){if(event.key.toLowerCase()==="p"&&!event.target.matches("select,input"))togglePresentation();if(event.key==="Escape"){closeDrawer();if(state.present)togglePresentation();}});
-    document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&state.present){state.present=false;document.body.classList.remove("presentation");}});
-    window.addEventListener("error",function(event){document.getElementById("errorText").textContent=event.message||"Erreur inconnue";document.getElementById("error").classList.add("show");});
-    renderGantt();renderMilestones();renderMissionCards();
-  </script>
+/* Modèle */
+const START="2025-09-08", END="2026-03-29", PROJECT_END="2026-03-20";
+const PALETTE={M1:{color:"#08784b",tint:"#cfe6d9"},M2:{color:"#2876b7",tint:"#cfe2f2"},M3:{color:"#a97118",tint:"#f2e3c6"},M4:{color:"#7957af",tint:"#e0d7ef"}};
+const state={mode:"detail",zoom:"month",mission:"all",showPlanned:true,collapsed:new Set(),selected:null};
+function dateUTC(s){const p=s.split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));}
+function dateKey(d){return d.toISOString().slice(0,10);}
+function dayDiff(a,b){return Math.round((dateUTC(b)-dateUTC(a))/86400000);}
+function addDays(s,n){const d=dateUTC(s);d.setUTCDate(d.getUTCDate()+n);return dateKey(d);}
+const TOTAL_DAYS=dayDiff(START,END)+1;
+function formatDate(s,short=false){return dateUTC(s).toLocaleDateString("fr-FR",{day:"2-digit",month:short?"2-digit":"short",year:short?"2-digit":"numeric",timeZone:"UTC"});}
+function isoWeek(s){const d=dateUTC(s);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const year=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-year)/86400000)+1)/7);}
+function percent(v){return v.toLocaleString("fr-FR",{maximumFractionDigits:1})+" %";}
+function visibleMissions(){return Object.values(MISSIONS).filter(m=>state.mission==="all"||state.mission===m.id);}
+function missionTasks(id){return TASKS.filter(t=>t.mission===id);}
+function missionProgress(id){const rows=missionTasks(id);return rows.reduce((s,t)=>s+t.progress,0)/rows.length;}
+function normalizedMission(m){return {...m,progress:missionProgress(m.id)};}
+function findItem(id){return MISSIONS[id]?normalizedMission(MISSIONS[id]):TASKS.find(t=>t.id===id);}
+function visibleMilestones(){return MILESTONES.filter(m=>state.mission==="all"||m.mission===state.mission||m.id==="J1"||m.id==="J5");}
+function visibleRows(){const rows=[];visibleMissions().forEach(m=>{rows.push({item:normalizedMission(m),group:true});if(state.mode==="detail"&&!state.collapsed.has(m.id))missionTasks(m.id).forEach(t=>rows.push({item:t,group:false}));});return rows;}
+function calendarSegments(){const months=[],weeks=[];let at=START;while(at<=END){const d=dateUTC(at);const next=dateKey(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)));const last=next>END?addDays(END,1):next;months.push({start:at,days:dayDiff(at,last),label:d.toLocaleDateString("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"})});at=last;}for(let i=0;i<TOTAL_DAYS;i+=7){const start=addDays(START,i);weeks.push({start,days:Math.min(7,TOTAL_DAYS-i),number:isoWeek(start)});}return {months,weeks};}
+function calendarVariance(item){const value=dayDiff(item.planned[1],item.actual[1]);if(value===0)return "Fin renseignée identique à la fin prévue.";return "Fin renseignée "+Math.abs(value)+" jour"+(Math.abs(value)>1?"s":"")+" "+(value>0?"après":"avant")+" la fin prévue.";}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* Interface */
+const $=id=>document.getElementById(id);
+const scroller=$("ganttScroll"),gantt=$("gantt"),dialog=$("detailDialog"),tooltip=$("tooltip");
+const CHEVRON='<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>';
+const CLOSE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+let dayWidth=5,previousFocus=null,resizeFrame=null;
+function xFor(s){return dayDiff(START,s)*dayWidth;}
+function widthFor(range){return (dayDiff(range[0],range[1])+1)*dayWidth;}
+function styleFor(mission,progress){const p=PALETTE[mission];return "--mission:"+p.color+";--tint:"+p.tint+";--p:"+progress+"%;";}
+function headerMarkup(){const segs=calendarSegments();return '<div class="grid-row gantt-head" role="row"><div class="table-side"><div class="cell number-cell" role="columnheader">N°</div><div class="cell name-cell" role="columnheader">Nom de la tâche</div><div class="cell date-cell" role="columnheader">Début</div><div class="cell date-cell" role="columnheader">Fin</div><div class="cell" role="columnheader" title="Avancement renseigné">Avanc.</div></div><div class="timeline" role="columnheader" aria-label="Calendrier de septembre 2025 à mars 2026">'+segs.months.map(m=>'<span class="month-tick" style="left:'+xFor(m.start)+'px;width:'+m.days*dayWidth+'px">'+escapeHTML(m.label)+'</span>').join("")+segs.weeks.map(w=>'<span class="week-tick" style="left:'+xFor(w.start)+'px;width:'+w.days*dayWidth+'px">'+(state.zoom==="week"?"S"+w.number+" · "+formatDate(w.start,true).slice(0,5):w.number)+'</span>').join("")+'</div></div>';}
+function limits(){return '<i class="project-limit" aria-hidden="true" style="left:'+xFor("2025-09-15")+'px"></i><i class="project-limit" aria-hidden="true" style="left:'+(xFor(PROJECT_END)+dayWidth)+'px"></i>';}
+function milestonesMarkup(){return '<div class="grid-row milestones-row" role="row"><div class="table-side"><div class="cell number-cell" role="cell">◇</div><div class="cell name-cell" role="cell">Jalons du projet</div></div><div class="timeline" role="cell">'+limits()+visibleMilestones().map(m=>'<button type="button" class="jalon" data-milestone="'+m.id+'" data-tip="'+m.id+'" style="left:'+(xFor(m.date)+dayWidth/2)+'px" aria-label="'+escapeHTML(m.name+" · "+formatDate(m.date))+'"></button>').join("")+'</div></div>';}
+function rowMarkup(entry,index){const item=entry.item,isGroup=entry.group,mid=isGroup?item.id:item.mission;const id=item.id,p=item.progress;const expanded=state.mode==="detail"&&!state.collapsed.has(id);const number=isGroup?item.number:item.id.slice(1).replace("-",".");const barWidth=widthFor(item.actual);
+return '<div class="grid-row '+(isGroup?"group":"task")+(state.selected===id?" selected":"")+'" role="row" style="'+styleFor(mid,p)+'" data-row="'+id+'"><div class="table-side">'+
+'<div class="cell number-cell" role="cell">'+number+'</div>'+
+'<div class="cell name-cell" role="cell">'+(isGroup?'<button type="button" class="disclosure" data-collapse="'+id+'" aria-expanded="'+expanded+'" aria-label="'+(expanded?"Replier":"Développer")+" "+escapeHTML(item.name)+'">'+CHEVRON+'</button><span class="mission-chip" aria-hidden="true"></span>':"")+
+'<button type="button" class="name-button" data-item="'+id+'" data-tip="'+id+'" title="'+escapeHTML(item.name)+'">'+escapeHTML(item.name)+'</button></div>'+
+'<div class="cell date-cell" role="cell">'+formatDate(item.actual[0],true)+'</div><div class="cell date-cell" role="cell">'+formatDate(item.actual[1],true)+'</div>'+
+'<div class="cell" role="cell"><span class="percent '+(p<100?"incomplete":"")+'">'+percent(p)+'</span></div></div>'+
+'<div class="timeline" role="cell" aria-label="'+escapeHTML(formatDate(item.actual[0])+" au "+formatDate(item.actual[1])+", "+percent(p))+'">'+limits()+
+(state.showPlanned?'<span class="baseline" aria-hidden="true" style="left:'+xFor(item.planned[0])+'px;width:'+widthFor(item.planned)+'px"></span>':"")+
+'<button type="button" class="bar" data-item="'+id+'" data-tip="'+id+'" style="left:'+xFor(item.actual[0])+'px;width:'+barWidth+'px" aria-label="'+escapeHTML(item.name+", avancement "+percent(p))+'"><span class="bar-fill"></span>'+(barWidth>110?'<span class="bar-text">'+escapeHTML(isGroup?item.short:percent(p))+'</span>':"")+'</button></div></div>';}
+function refreshControls(){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode)));document.querySelectorAll("[data-zoom]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.zoom===state.zoom)));$("baselineLegend").hidden=!state.showPlanned;$("missionFilter").value=state.mission;$("plannedToggle").checked=state.showPlanned;}
+function render(options={}){hideTooltip();const oldWidth=dayWidth,oldScroll=scroller.scrollLeft;const focus=document.activeElement;const focusKey=focus?.dataset?.collapse?"collapse:"+focus.dataset.collapse:null;const labelWidth=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--table-w"));dayWidth=state.zoom==="week"?16:Math.max(700,scroller.clientWidth-labelWidth)/TOTAL_DAYS;
+document.documentElement.style.setProperty("--day",dayWidth+"px");document.documentElement.style.setProperty("--time-w",(dayWidth*TOTAL_DAYS)+"px");
+const rows=visibleRows();gantt.innerHTML=headerMarkup()+milestonesMarkup()+rows.map(rowMarkup).join("")+'<div class="empty-fill" aria-hidden="true"><div class="table-side"></div><div class="timeline"></div></div>';
+gantt.setAttribute("aria-rowcount",String(rows.length+2));gantt.setAttribute("aria-colcount","6");refreshControls();
+const count=visibleMissions().reduce((n,m)=>n+missionTasks(m.id).length,0);$("contextCount").textContent=count+" tâches · "+visibleMilestones().length+" jalons";$("viewTitle").textContent=state.mission==="all"?"Diagramme de Gantt":MISSIONS[state.mission].short;
+scroller.scrollLeft=options.reset?0:oldScroll/oldWidth*dayWidth;if(options.reset)scroller.scrollTop=0;
+if(focusKey){const id=focusKey.split(":")[1];gantt.querySelector('[data-collapse="'+id+'"]')?.focus({preventScroll:true});}}
+function dialogTop(kicker,title){return '<header class="dialog-top"><button type="button" class="dialog-close" data-close aria-label="Fermer le détail">'+CLOSE+'</button><div class="dialog-kicker">'+escapeHTML(kicker)+'</div><h2 id="detailTitle">'+escapeHTML(title)+'</h2></header>';}
+function showDialog(content){hideTooltip();previousFocus=document.activeElement;$("detailContent").innerHTML=content;if(!dialog.open)dialog.showModal();dialog.querySelector("[data-close]").focus();}
+function openItem(id){const item=findItem(id);if(!item)return;state.selected=id;gantt.querySelectorAll("[data-row]").forEach(r=>r.classList.toggle("selected",r.dataset.row===id));const group=!!MISSIONS[id];const mission=group?id:item.mission;const duration=dayDiff(item.actual[0],item.actual[1])+1;
+showDialog(dialogTop(group?"Mission "+item.number:"Mission "+MISSIONS[mission].number+" · Tâche "+item.id.slice(1).replace("-","."),item.name)+
+'<div class="dialog-body" style="'+styleFor(mission,item.progress)+'"><div class="dialog-status"><strong>'+percent(item.progress)+'</strong><span class="status-pill '+(item.progress<100?"amber":"")+'">'+(item.progress<100?"Avancement partiel":"Terminé")+'</span></div><div class="large-progress"><span style="width:'+item.progress+'%"></span></div>'+
+'<table class="detail-dates"><thead><tr><th scope="col">Calendrier</th><th scope="col">Début</th><th scope="col">Fin</th></tr></thead><tbody><tr><td>Prévisionnel</td><td>'+formatDate(item.planned[0],true)+'</td><td>'+formatDate(item.planned[1],true)+'</td></tr><tr><td>Exécution</td><td>'+formatDate(item.actual[0],true)+'</td><td>'+formatDate(item.actual[1],true)+'</td></tr></tbody></table><p class="variance">'+escapeHTML(calendarVariance(item))+'<br>Durée calendaire renseignée : '+duration+' jours.</p>'+
+'<h3 class="detail-label">Livrable</h3><p class="detail-copy">'+escapeHTML(group?item.deliverable:item.output)+'</p>'+
+(group?'<h3 class="detail-label">Périmètre</h3><p class="detail-copy">'+escapeHTML(item.summary)+'</p>':"")+
+(item.progress<100?'<p class="detail-note">Le planning source renseigne un avancement inférieur à 100 %. La date de fin affichée ne vaut pas confirmation de clôture.</p>':"")+'</div>');}
+function openMilestone(id){const m=MILESTONES.find(m=>m.id===id);if(!m)return;showDialog(dialogTop("Jalon du projet",m.name)+'<div class="dialog-body"><p class="detail-milestone-date">'+formatDate(m.date)+'</p><p class="detail-copy">'+escapeHTML(m.detail)+'</p></div>');}
+function closeDialog(){dialog.close();}
+dialog.addEventListener("close",()=>{state.selected=null;gantt.querySelectorAll(".selected").forEach(r=>r.classList.remove("selected"));if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});});
+dialog.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===dialog)closeDialog();});
+function toast(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{$("toast").hidden=true;},4000);}
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast("Le plein écran n’est pas disponible ici. Ouvrez le fichier directement dans votre navigateur.");}catch{toast("Le navigateur a bloqué le plein écran. Vous pouvez utiliser la touche F11 sur ordinateur.");}}
+function updateFullscreen(){const enabled=!!document.fullscreenElement;const b=$("fullscreenButton");b.setAttribute("aria-pressed",String(enabled));b.setAttribute("aria-label",enabled?"Quitter le plein écran":"Plein écran");b.querySelector(".btn-text").textContent=enabled?"Quitter le plein écran":"Plein écran";}
+function hideTooltip(){tooltip.hidden=true;}
+function showTooltip(el){if(dialog.open)return;const id=el.dataset.tip;const m=MILESTONES.find(m=>m.id===id);const t=m||findItem(id);if(!t)return;tooltip.innerHTML='<strong>'+escapeHTML(t.name)+'</strong><span>'+escapeHTML(m?formatDate(m.date):formatDate(t.actual[0])+" → "+formatDate(t.actual[1])+" · "+percent(t.progress))+'</span>';tooltip.hidden=false;const r=el.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;const left=Math.max(12,Math.min(window.innerWidth-w-12,r.left));const top=r.bottom+h+12<window.innerHeight?r.bottom+8:Math.max(12,r.top-h-8);tooltip.style.left=left+"px";tooltip.style.top=top+"px";}
+gantt.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip]");if(el&&!el.contains(e.relatedTarget))showTooltip(el);});
+gantt.addEventListener("pointerout",e=>{const el=e.target.closest("[data-tip]");if(el&&!el.contains(e.relatedTarget))hideTooltip();});
+gantt.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip]");if(el)showTooltip(el);});
+gantt.addEventListener("focusout",hideTooltip);scroller.addEventListener("scroll",hideTooltip,{passive:true});
+document.addEventListener("click",e=>{
+const mode=e.target.closest("[data-mode]");if(mode){state.mode=mode.dataset.mode;if(state.mode==="detail")state.collapsed.clear();render();return;}
+const zoom=e.target.closest("[data-zoom]");if(zoom){state.zoom=zoom.dataset.zoom;render();return;}
+const collapse=e.target.closest("[data-collapse]");if(collapse){const id=collapse.dataset.collapse;if(state.mode==="summary"){state.mode="detail";state.collapsed=new Set(Object.keys(MISSIONS).filter(m=>m!==id));}else if(state.collapsed.has(id))state.collapsed.delete(id);else state.collapsed.add(id);render();return;}
+const item=e.target.closest("[data-item]");if(item){openItem(item.dataset.item);return;}
+const milestone=e.target.closest("[data-milestone]");if(milestone)openMilestone(milestone.dataset.milestone);
+});
+$("missionFilter").addEventListener("change",e=>{state.mission=e.target.value;render({reset:true});});
+$("plannedToggle").addEventListener("change",e=>{state.showPlanned=e.target.checked;render();});
+$("fullscreenButton").addEventListener("click",fullscreen);
+$("printButton").addEventListener("click",()=>window.print());
+document.addEventListener("fullscreenchange",()=>{updateFullscreen();render();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTooltip();if(e.key.toLowerCase()==="p"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!dialog.open&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();fullscreen();}});
+let printState=null;
+window.addEventListener("beforeprint",()=>{printState={zoom:state.zoom,scroll:scroller.scrollLeft};state.zoom="month";render();});
+window.addEventListener("afterprint",()=>{if(printState){state.zoom=printState.zoom;render();scroller.scrollLeft=printState.scroll;printState=null;}});
+window.addEventListener("resize",()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>render());});
+render();updateFullscreen();
+</script>
 </body>
 </html>
